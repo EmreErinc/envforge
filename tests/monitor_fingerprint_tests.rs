@@ -57,7 +57,7 @@ fn test_generate_fingerprint_basic() {
 
     let fp = gen.generate_and_store(&tool, &events).unwrap();
     assert_eq!(fp.tool_type, tool);
-    assert!(!fp.behavioral_signature.is_empty());
+    assert_ne!(fp.behavioral_signature, "");
     assert!(fp.confidence > 0.0);
     assert!(fp.confidence <= 1.0);
 }
@@ -456,7 +456,7 @@ fn test_fingerprinter_system_default() {
 
     // Generator works
     let fp = sys.generator.generate_and_store(&tool, &events).unwrap();
-    assert!(!fp.behavioral_signature.is_empty());
+    assert_ne!(fp.behavioral_signature, "");
 
     // Verifier works
     let result = sys.verifier.verify(&tool, &events).unwrap();
@@ -479,5 +479,5 @@ fn test_fingerprinter_system_clone() {
     sys.generator.generate_and_store(&tool, &events).unwrap();
 
     let fp = sys.generator.get_fingerprint(&tool).unwrap();
-    assert!(!fp.behavioral_signature.is_empty());
+    assert_ne!(fp.behavioral_signature, "");
 }

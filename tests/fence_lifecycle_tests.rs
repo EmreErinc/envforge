@@ -13,10 +13,10 @@ use tempfile::TempDir;
 #[test]
 fn test_fence_target_all_ids_are_snake_case() {
     let all = FenceTarget::all();
-    assert!(!all.is_empty());
+    assert_ne!(all, [] as [envforge::ops::fence::FenceTarget; 0]);
     for t in all {
         let id = t.as_str();
-        assert!(!id.is_empty());
+        assert_ne!(id, "");
         assert!(
             id.chars()
                 .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_'),
@@ -31,8 +31,11 @@ fn test_create_fence_with_default_writes_all_and_status_complete() {
     let cfg = FenceConfig::default();
     let r = create_fence_with(tmp.path(), false, &cfg).unwrap();
 
-    assert!(!r.files_created.is_empty());
-    assert!(r.files_failed.is_empty());
+    assert_ne!(r.files_created, [] as [std::path::PathBuf; 0]);
+    assert_eq!(
+        r.files_failed,
+        [] as [(std::path::PathBuf, std::string::String); 0]
+    );
     assert!(tmp.path().join(".envforgeignore").exists());
 
     let status = check_fence_status_with(tmp.path(), &cfg).unwrap();
@@ -81,7 +84,7 @@ fn test_create_fence_is_idempotent() {
         second.files_created.is_empty(),
         "re-run must create nothing"
     );
-    assert!(!second.files_skipped.is_empty());
+    assert_ne!(second.files_skipped, [] as [std::path::PathBuf; 0]);
 }
 
 #[test]

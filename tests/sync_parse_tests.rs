@@ -79,7 +79,7 @@ fn test_export_to_snapshot_carries_machine_and_entries() {
     let s = export_to_snapshot(&pairs(&[("A", "1"), ("B", "2")]), "machine-x");
     assert_eq!(s.metadata.created_by, "machine-x");
     assert_eq!(s.metadata.version, 1);
-    assert!(!s.metadata.created_at.is_empty());
+    assert_ne!(s.metadata.created_at, "");
     assert_eq!(s.entries.len(), 2);
     assert!(s.entries.iter().any(|e| e.key == "A" && e.value == "1"));
 }
@@ -92,7 +92,7 @@ fn test_compute_pull_changes_fast_forward_no_conflict() {
     let base = snap(&[("A", "1")], "m");
     let remote = snap(&[("A", "2")], "m");
     let (diff, conflicts) = compute_pull_changes(&base, &remote, &pairs(&[("A", "1")]));
-    assert!(conflicts.is_empty());
+    assert_eq!(conflicts, [] as [envforge::ops::sync::ConflictEntry; 0]);
     assert_eq!(diff.modified.len(), 1);
 }
 

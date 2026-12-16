@@ -858,7 +858,7 @@ fn run_values_step_interactive(
 
         match input.trim() {
             "" => {
-                if let Some(p) = preset_v.clone() {
+                if let Some(p) = preset_v {
                     final_env.insert(key.clone(), p);
                     set_count += 1;
                 } else {

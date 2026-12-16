@@ -192,7 +192,7 @@ fn test_collect_key_names_no_schema() {
 fn test_collect_key_names_empty() {
     let dir = tempfile::tempdir().expect("tempdir");
     let keys = collect_key_names(dir.path());
-    assert!(keys.is_empty());
+    assert_eq!(keys, [] as [std::string::String; 0]);
 }
 
 // ── Story 2.3: describe inner function ──────────────────────────────────────

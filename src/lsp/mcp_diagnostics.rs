@@ -314,7 +314,7 @@ mod tests {
             ..Default::default()
         };
         let actions = mcp_config_code_actions(&uri, content, &[diag]);
-        assert!(actions.is_empty());
+        assert_eq!(actions, [] as [tower_lsp::lsp_types::CodeAction; 0]);
     }
 
     // -----------------------------------------------------------------------

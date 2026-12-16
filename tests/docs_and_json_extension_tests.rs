@@ -182,5 +182,5 @@ fn test_mcp_scan_json_legacy_consumers_can_parse() {
     let findings = json["findings"].as_array().expect("array");
     assert_eq!(files_scanned, 0);
     assert_eq!(credentials_found, 0);
-    assert!(findings.is_empty());
+    assert_eq!(findings.as_slice(), &[] as &[serde_json::Value]);
 }

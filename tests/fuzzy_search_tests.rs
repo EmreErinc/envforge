@@ -30,7 +30,7 @@ fn test_fuzzy_matches_value_without_key_highlights() {
     let res = fuzzy_search(&e, "postgres");
     let hit = res.iter().find(|m| m.entry.key == "X").unwrap();
     // Matched on value, so there are no key-character highlight indices.
-    assert!(hit.matched_indices.is_empty());
+    assert_eq!(hit.matched_indices, [] as [usize; 0]);
 }
 
 #[test]

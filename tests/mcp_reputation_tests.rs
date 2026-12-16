@@ -70,7 +70,7 @@ fn stale_feed_json() -> &'static str {
 #[test]
 fn test_feed_decode_bundled_succeeds() {
     let feed = FeedDecoder::decode_bundled().expect("bundled feed loads");
-    assert!(!feed.feed_version.is_empty());
+    assert_ne!(feed.feed_version, "");
     assert!(!feed.entries.is_empty());
 }
 
@@ -264,7 +264,7 @@ fn test_record_user_trust_persists() {
     let found = store.find("foo").unwrap().unwrap();
     assert_eq!(found.name, "foo");
     assert_eq!(found.reason, "audited");
-    assert!(!found.granted_by_machine.is_empty());
+    assert_ne!(found.granted_by_machine, "");
 }
 
 #[test]
@@ -311,7 +311,10 @@ fn test_fs_user_override_repository_roundtrip() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("subdir/mcp-trust.json");
     let repo = FsUserOverrideRepository::new(path.clone());
-    assert!(repo.load().unwrap().is_empty()); // missing file → empty
+    assert_eq!(
+        repo.load().unwrap(),
+        [] as [envforge::ops::mcp_reputation::UserOverride; 0]
+    ); // missing file → empty
     let overrides = vec![UserOverride {
         name: "x".into(),
         reason: "y".into(),
@@ -437,7 +440,7 @@ fn test_bundled_feed_expires_after_last_updated() {
 #[test]
 fn test_bundled_feed_pubkey_id_present() {
     let feed = FeedDecoder::decode_bundled().unwrap();
-    assert!(!feed.pubkey_id.is_empty());
+    assert_ne!(feed.pubkey_id, "");
 }
 
 #[test]

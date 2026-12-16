@@ -281,7 +281,7 @@ mod tests {
         let config = ExternalScannerConfig::default();
         assert_eq!(config.timeout_ms, 5000);
         assert!(config.enabled);
-        assert!(config.args.is_empty());
+        assert_eq!(config.args, [] as [std::string::String; 0]);
     }
 
     #[tokio::test]
@@ -313,7 +313,7 @@ mod tests {
         assert!(result.is_some());
         let finding = result.unwrap();
         assert_eq!(finding.scanner_name, "test");
-        assert!(!finding.findings.is_empty());
+        assert_ne!(finding.findings, [] as [std::string::String; 0]);
         assert!(finding.findings[0].contains("found secret"));
     }
 

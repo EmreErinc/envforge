@@ -89,7 +89,7 @@ fn test_distinct_values_deduped_and_sorted() {
     ]);
     // info appears twice → de-duped; sorted.
     assert_eq!(set.distinct_values("LEVEL"), vec!["debug", "info"]);
-    assert!(set.distinct_values("MISSING").is_empty());
+    assert_eq!(set.distinct_values("MISSING"), [] as [&str; 0]);
 }
 
 #[test]

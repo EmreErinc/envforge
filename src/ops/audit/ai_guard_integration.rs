@@ -369,14 +369,14 @@ mod tests {
     #[test]
     fn test_detect_secrets_in_input_clean() {
         let result = detect_secrets_in_input("echo hello world");
-        assert!(result.is_empty());
+        assert_eq!(result, [] as [std::string::String; 0]);
     }
 
     #[test]
     fn test_detect_secrets_in_input_short_prefix() {
         // Too short after prefix — should not match
         let result = detect_secrets_in_input("key=sk-ab");
-        assert!(result.is_empty());
+        assert_eq!(result, [] as [std::string::String; 0]);
     }
 
     #[test]

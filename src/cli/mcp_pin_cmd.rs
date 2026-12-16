@@ -55,7 +55,7 @@ fn discover_fragments() -> Vec<McpConfigFragment> {
         let Some(map) = servers else { continue };
         for (name, entry) in map {
             let cfg_value = entry.clone();
-            let mut fragment_value = cfg_value.clone();
+            let mut fragment_value = cfg_value;
             if let Some(obj) = fragment_value.as_object_mut() {
                 obj.insert("name".to_string(), JsonValue::String(name.clone()));
             }

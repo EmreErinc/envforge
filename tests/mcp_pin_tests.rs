@@ -89,7 +89,7 @@ format_version = 1
 pattern_set_version = "2026-05-12"
 "#;
     let l = LockfileSerde::parse(toml.as_bytes()).expect("parse");
-    assert!(l.servers.is_empty());
+    assert_eq!(l.servers, [] as [envforge::ops::mcp_pin::ServerPin; 0]);
 }
 
 #[test]

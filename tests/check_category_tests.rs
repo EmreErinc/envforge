@@ -11,7 +11,7 @@ fn test_category_name_parse_roundtrip() {
     assert_eq!(all.len(), 5);
     for c in &all {
         assert_eq!(CheckCategory::parse(c.name()).as_ref(), Some(c));
-        assert!(!c.display_name().is_empty());
+        assert_ne!(c.display_name(), "");
     }
 }
 

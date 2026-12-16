@@ -52,7 +52,10 @@ fn test_aws_ssm_parse_output_trailing_slash_prefix() {
 fn test_aws_ssm_parse_output_empty_parameters() {
     let json = r#"{"Parameters": []}"#;
     let result = providers::aws_ssm::parse_ssm_output(json, "/app").unwrap();
-    assert!(result.is_empty());
+    assert_eq!(
+        result,
+        [] as [(std::string::String, std::string::String); 0]
+    );
 }
 
 #[test]
@@ -107,7 +110,7 @@ fn test_aws_ssm_build_env_full() {
 fn test_aws_ssm_build_env_empty() {
     let creds = HashMap::new();
     let env = providers::aws_ssm::build_env(&creds);
-    assert!(env.is_empty());
+    assert_eq!(env, [] as [(&str, std::string::String); 0]);
 }
 
 #[test]
@@ -116,7 +119,7 @@ fn test_aws_ssm_provider_metadata() {
     assert_eq!(provider.name(), "aws-ssm");
     assert_eq!(provider.display_name(), "AWS SSM Parameter Store");
     assert_eq!(provider.binary_name(), "aws");
-    assert!(provider.credential_fields().is_empty());
+    assert_eq!(provider.credential_fields(), [] as [&str; 0]);
     assert_eq!(
         provider.optional_credential_fields(),
         vec!["access_key", "secret_key", "region", "profile"]
@@ -161,7 +164,10 @@ fn test_doppler_parse_output_filters_system_keys() {
 fn test_doppler_parse_output_empty() {
     let json = r#"{}"#;
     let result = providers::doppler::parse_doppler_output(json).unwrap();
-    assert!(result.is_empty());
+    assert_eq!(
+        result,
+        [] as [(std::string::String, std::string::String); 0]
+    );
 }
 
 #[test]
@@ -173,7 +179,10 @@ fn test_doppler_parse_output_only_system_keys() {
     }"#;
 
     let result = providers::doppler::parse_doppler_output(json).unwrap();
-    assert!(result.is_empty());
+    assert_eq!(
+        result,
+        [] as [(std::string::String, std::string::String); 0]
+    );
 }
 
 #[test]
@@ -213,7 +222,10 @@ fn test_infisical_parse_output_basic() {
 fn test_infisical_parse_output_empty() {
     let json = r#"[]"#;
     let result = providers::infisical::parse_infisical_output(json).unwrap();
-    assert!(result.is_empty());
+    assert_eq!(
+        result,
+        [] as [(std::string::String, std::string::String); 0]
+    );
 }
 
 #[test]
@@ -462,7 +474,7 @@ fn test_vault_parse_kv_list_output() {
 fn test_vault_parse_kv_list_empty() {
     let json = r#"{"data": {"keys": []}}"#;
     let result = providers::vault::parse_kv_list_output(json).unwrap();
-    assert!(result.is_empty());
+    assert_eq!(result, [] as [std::string::String; 0]);
 }
 
 #[test]
@@ -539,7 +551,10 @@ fn test_onepassword_parse_item_output() {
 fn test_onepassword_parse_item_output_empty_fields() {
     let json = r#"{"id": "abc", "title": "Empty", "fields": []}"#;
     let result = providers::onepassword::parse_item_output(json).unwrap();
-    assert!(result.is_empty());
+    assert_eq!(
+        result,
+        [] as [(std::string::String, std::string::String); 0]
+    );
 }
 
 #[test]
@@ -593,19 +608,19 @@ fn test_gcp_parse_list_output() {
 #[test]
 fn test_gcp_parse_list_output_empty_array() {
     let result = providers::gcp::parse_gcp_list_output("[]").unwrap();
-    assert!(result.is_empty());
+    assert_eq!(result, [] as [std::string::String; 0]);
 }
 
 #[test]
 fn test_gcp_parse_list_output_empty_string() {
     let result = providers::gcp::parse_gcp_list_output("").unwrap();
-    assert!(result.is_empty());
+    assert_eq!(result, [] as [std::string::String; 0]);
 }
 
 #[test]
 fn test_gcp_parse_list_output_whitespace_only() {
     let result = providers::gcp::parse_gcp_list_output("  \n  ").unwrap();
-    assert!(result.is_empty());
+    assert_eq!(result, [] as [std::string::String; 0]);
 }
 
 #[test]
@@ -875,7 +890,7 @@ fn test_provider_concurrent_validation_thread_safe() {
             thread::spawn(move || {
                 // Validate credentials structure
                 assert!(c.contains_key("token"));
-                assert!(!c.get("token").unwrap().is_empty());
+                assert_ne!(c.get("token").unwrap(), "");
             })
         })
         .collect();
@@ -981,7 +996,10 @@ fn test_bitwarden_parse_output_basic() {
 fn test_bitwarden_parse_output_empty() {
     let json = r#"[]"#;
     let result = providers::bitwarden::parse_bitwarden_output(json).unwrap();
-    assert!(result.is_empty());
+    assert_eq!(
+        result,
+        [] as [(std::string::String, std::string::String); 0]
+    );
 }
 
 #[test]
@@ -1044,7 +1062,7 @@ fn test_bitwarden_build_env() {
 fn test_bitwarden_build_env_empty() {
     let creds = HashMap::new();
     let env = providers::bitwarden::build_env(&creds);
-    assert!(env.is_empty());
+    assert_eq!(env, [] as [(&str, std::string::String); 0]);
 }
 
 #[test]
@@ -1104,13 +1122,13 @@ fn test_akeyless_parse_list_filters_non_static() {
 #[test]
 fn test_akeyless_parse_list_empty() {
     let result = providers::akeyless::parse_akeyless_list("[]").unwrap();
-    assert!(result.is_empty());
+    assert_eq!(result, [] as [std::string::String; 0]);
 }
 
 #[test]
 fn test_akeyless_parse_list_empty_string() {
     let result = providers::akeyless::parse_akeyless_list("").unwrap();
-    assert!(result.is_empty());
+    assert_eq!(result, [] as [std::string::String; 0]);
 }
 
 #[test]
@@ -1154,7 +1172,7 @@ fn test_akeyless_extract_key_name() {
 fn test_akeyless_build_env_empty() {
     let creds = HashMap::new();
     let env = providers::akeyless::build_env(&creds);
-    assert!(env.is_empty());
+    assert_eq!(env, [] as [(&str, std::string::String); 0]);
 }
 
 #[test]
@@ -1230,13 +1248,13 @@ fn test_conjur_parse_list_mismatched_account() {
 #[test]
 fn test_conjur_parse_list_empty() {
     let result = providers::conjur::parse_conjur_list("[]", "myorg").unwrap();
-    assert!(result.is_empty());
+    assert_eq!(result, [] as [std::string::String; 0]);
 }
 
 #[test]
 fn test_conjur_parse_list_empty_string() {
     let result = providers::conjur::parse_conjur_list("", "myorg").unwrap();
-    assert!(result.is_empty());
+    assert_eq!(result, [] as [std::string::String; 0]);
 }
 
 #[test]
@@ -1323,13 +1341,19 @@ fn test_sops_parse_output_filters_metadata() {
 #[test]
 fn test_sops_parse_output_empty() {
     let result = providers::sops::parse_sops_output("{}").unwrap();
-    assert!(result.is_empty());
+    assert_eq!(
+        result,
+        [] as [(std::string::String, std::string::String); 0]
+    );
 }
 
 #[test]
 fn test_sops_parse_output_empty_string() {
     let result = providers::sops::parse_sops_output("").unwrap();
-    assert!(result.is_empty());
+    assert_eq!(
+        result,
+        [] as [(std::string::String, std::string::String); 0]
+    );
 }
 
 #[test]
@@ -1373,7 +1397,7 @@ fn test_sops_build_env() {
 fn test_sops_build_env_empty() {
     let creds = HashMap::new();
     let env = providers::sops::build_env(&creds);
-    assert!(env.is_empty());
+    assert_eq!(env, [] as [(&str, std::string::String); 0]);
 }
 
 #[test]
@@ -1422,7 +1446,7 @@ fn test_pass_build_env_with_store_path() {
 fn test_pass_build_env_empty() {
     let creds = HashMap::new();
     let env = providers::pass::build_env(&creds);
-    assert!(env.is_empty());
+    assert_eq!(env, [] as [(&str, std::string::String); 0]);
 }
 
 #[test]
@@ -1431,7 +1455,7 @@ fn test_pass_provider_metadata() {
     assert_eq!(provider.name(), "pass");
     assert_eq!(provider.display_name(), "pass/gopass");
     assert_eq!(provider.binary_name(), "pass");
-    assert!(provider.credential_fields().is_empty());
+    assert_eq!(provider.credential_fields(), [] as [&str; 0]);
     assert_eq!(
         provider.optional_credential_fields(),
         vec!["store_path", "binary"]
@@ -1449,7 +1473,7 @@ fn test_pass_validate_config_always_ok() {
 fn test_pass_scan_nonexistent_store() {
     use std::path::Path;
     let result = providers::pass::scan_password_store(Path::new("/nonexistent/store"), "").unwrap();
-    assert!(result.is_empty());
+    assert_eq!(result, [] as [std::string::String; 0]);
 }
 
 #[test]
@@ -1471,7 +1495,7 @@ fn test_pass_scan_store_with_prefix_filter() {
     assert!(app_only.iter().all(|k| k.starts_with("app/")));
 
     let none = providers::pass::scan_password_store(&temp, "nonexistent/").unwrap();
-    assert!(none.is_empty());
+    assert_eq!(none, [] as [std::string::String; 0]);
 
     assert!(!all.iter().any(|k| k.contains(".gpg-id")));
 
@@ -1496,13 +1520,19 @@ fn test_keeper_parse_list_basic() {
 #[test]
 fn test_keeper_parse_list_empty() {
     let result = providers::keeper::parse_keeper_list("[]").unwrap();
-    assert!(result.is_empty());
+    assert_eq!(
+        result,
+        [] as [(std::string::String, std::string::String); 0]
+    );
 }
 
 #[test]
 fn test_keeper_parse_list_empty_string() {
     let result = providers::keeper::parse_keeper_list("").unwrap();
-    assert!(result.is_empty());
+    assert_eq!(
+        result,
+        [] as [(std::string::String, std::string::String); 0]
+    );
 }
 
 #[test]
@@ -1593,7 +1623,7 @@ fn test_keeper_provider_metadata() {
     assert_eq!(provider.name(), "keeper");
     assert_eq!(provider.display_name(), "Keeper Secrets Manager");
     assert_eq!(provider.binary_name(), "ksm");
-    assert!(provider.credential_fields().is_empty());
+    assert_eq!(provider.credential_fields(), [] as [&str; 0]);
     assert_eq!(provider.optional_credential_fields(), vec!["profile"]);
 }
 
@@ -1659,7 +1689,7 @@ fn test_akeyless_parse_list_missing_item_name() {
 fn test_akeyless_parse_list_missing_item_type() {
     let json = r#"[{"item_name": "/app/NO_TYPE"}]"#;
     let result = providers::akeyless::parse_akeyless_list(json).unwrap();
-    assert!(result.is_empty());
+    assert_eq!(result, [] as [std::string::String; 0]);
 }
 
 #[test]
@@ -1737,7 +1767,7 @@ fn test_conjur_extract_key_single_segment() {
 fn test_conjur_parse_list_malformed_entries() {
     let json = r#"["no-colon-at-all", "single:colon"]"#;
     let result = providers::conjur::parse_conjur_list(json, "myorg").unwrap();
-    assert!(result.is_empty());
+    assert_eq!(result, [] as [std::string::String; 0]);
 }
 
 // ─── SOPS Additional Tests ────────────────────────────────
@@ -1746,7 +1776,10 @@ fn test_conjur_parse_list_malformed_entries() {
 fn test_sops_parse_output_only_sops_metadata() {
     let json = r#"{"sops": {"version": "3.7.3"}}"#;
     let result = providers::sops::parse_sops_output(json).unwrap();
-    assert!(result.is_empty());
+    assert_eq!(
+        result,
+        [] as [(std::string::String, std::string::String); 0]
+    );
 }
 
 #[test]
@@ -1801,7 +1834,7 @@ fn test_pass_scan_store_empty_dir() {
     std::fs::create_dir_all(&temp).unwrap();
 
     let result = providers::pass::scan_password_store(&temp, "").unwrap();
-    assert!(result.is_empty());
+    assert_eq!(result, [] as [std::string::String; 0]);
 
     let _ = std::fs::remove_dir_all(&temp);
 }

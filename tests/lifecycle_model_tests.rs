@@ -17,7 +17,7 @@ fn test_lifecycle_rule_new_has_default_values() {
     );
 
     assert_eq!(rule.name, "test-rule");
-    assert!(rule.description.is_empty());
+    assert_eq!(rule.description, "");
     assert!(rule.enabled);
     assert!(rule.condition.is_none());
     assert!(!rule.id.is_nil());

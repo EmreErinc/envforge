@@ -15,7 +15,7 @@ fn test_generate_diff_from_strings_shows_changes() {
     let original = "export A=1\nexport B=2\n";
     let modified = "export A=1\nexport B=3\n";
     let diff = generate_diff_from_strings(original, modified, "/test/.zshrc");
-    assert!(!diff.is_empty());
+    assert_ne!(diff, "");
     assert!(diff.contains("B=2") || diff.contains("-export B=2"));
     assert!(diff.contains("B=3") || diff.contains("+export B=3"));
 }

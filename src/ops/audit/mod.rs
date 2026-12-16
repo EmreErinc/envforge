@@ -644,21 +644,21 @@ a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2|a1b2c3d|2025-01-15T10:30:00+00:00|macbo
     #[test]
     fn test_detect_secret_in_line_api_key() {
         let patterns = detect_secret_in_line("API_KEY=sk-proj-abcdefghijklmnop");
-        assert!(!patterns.is_empty());
+        assert_ne!(patterns, [] as [std::string::String; 0]);
         assert!(patterns[0].contains("API key"));
     }
 
     #[test]
     fn test_detect_secret_in_line_aws() {
         let patterns = detect_secret_in_line("AWS_KEY=AKIA_FAKE_TEST_VALUE");
-        assert!(!patterns.is_empty());
+        assert_ne!(patterns, [] as [std::string::String; 0]);
         assert!(patterns[0].contains("AWS"));
     }
 
     #[test]
     fn test_detect_secret_in_line_github() {
         let patterns = detect_secret_in_line("TOKEN=ghp_FAKE00TEST00TOKEN00VALUE00000000");
-        assert!(!patterns.is_empty());
+        assert_ne!(patterns, [] as [std::string::String; 0]);
         assert!(patterns[0].contains("GitHub"));
     }
 
@@ -666,14 +666,14 @@ a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2|a1b2c3d|2025-01-15T10:30:00+00:00|macbo
     fn test_detect_secret_in_line_connection_string() {
         let patterns =
             detect_secret_in_line("DATABASE_URL=postgres://admin:secret@db.example.com/mydb");
-        assert!(!patterns.is_empty());
+        assert_ne!(patterns, [] as [std::string::String; 0]);
         assert!(patterns[0].contains("Connection string"));
     }
 
     #[test]
     fn test_detect_secret_in_line_clean() {
         let patterns = detect_secret_in_line("PORT=3000");
-        assert!(patterns.is_empty());
+        assert_eq!(patterns, [] as [std::string::String; 0]);
     }
 
     #[test]

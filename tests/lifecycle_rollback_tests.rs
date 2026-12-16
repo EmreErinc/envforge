@@ -29,7 +29,7 @@ fn test_create_snapshot_without_value() {
         .expect("create snapshot");
 
     assert_eq!(meta.key, key);
-    assert!(meta.masked_value.is_empty());
+    assert_eq!(meta.masked_value, "");
 }
 
 // ─── List Snapshots ─────────────────────────────────────
@@ -40,7 +40,7 @@ fn test_list_snapshots_returns_created() {
     rollback::create_snapshot(&key, &OperationType::Rotate, Some("val")).expect("create");
 
     let metas = rollback::list_snapshots(Some(&key)).expect("list");
-    assert!(!metas.is_empty());
+    assert_ne!(metas, [] as [envforge::model::SnapshotMeta; 0]);
     assert_eq!(metas[0].key, key);
 }
 

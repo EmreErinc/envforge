@@ -129,7 +129,7 @@ mod tests {
         let remote = vec![entry("K", "base")]; // unchanged
 
         let conflicts = detect_conflicts(&base, &local, &remote);
-        assert!(conflicts.is_empty());
+        assert_eq!(conflicts, [] as [crate::ops::sync::model::ConflictEntry; 0]);
     }
 
     #[test]
@@ -152,7 +152,7 @@ mod tests {
         let remote = vec![entry("K", "same_change")];
 
         let conflicts = detect_conflicts(&base, &local, &remote);
-        assert!(conflicts.is_empty());
+        assert_eq!(conflicts, [] as [crate::ops::sync::model::ConflictEntry; 0]);
     }
 
     #[test]
@@ -187,7 +187,7 @@ mod tests {
 
         let conflicts = detect_conflicts(&base, &local, &remote);
         // New keys on different sides are not conflicts
-        assert!(conflicts.is_empty());
+        assert_eq!(conflicts, [] as [crate::ops::sync::model::ConflictEntry; 0]);
     }
 
     #[test]
@@ -287,7 +287,7 @@ mod tests {
         }];
 
         let resolved = auto_resolve(&conflicts, &ConflictStrategy::Ask);
-        assert!(resolved.is_empty());
+        assert_eq!(resolved, [] as [crate::ops::sync::model::ResolvedEntry; 0]);
     }
 
     #[test]

@@ -158,7 +158,7 @@ mod tests {
 
         let (diff, conflicts) = compute_pull_changes(&base, &remote, &local);
 
-        assert!(conflicts.is_empty()); // local didn't change, so no conflict
+        assert_eq!(conflicts, [] as [crate::ops::sync::model::ConflictEntry; 0]); // local didn't change, so no conflict
         assert_eq!(diff.modified.len(), 1);
     }
 
@@ -202,7 +202,7 @@ mod tests {
 
         let (diff, conflicts) = compute_pull_changes(&base, &remote, &local);
 
-        assert!(conflicts.is_empty());
+        assert_eq!(conflicts, [] as [crate::ops::sync::model::ConflictEntry; 0]);
         // NEW_KEY is in remote but not local → from diff perspective it's "removed" from local
         // Actually it's "added" from remote's perspective
         assert_eq!(diff.removed.len(), 1); // remote has it, local doesn't

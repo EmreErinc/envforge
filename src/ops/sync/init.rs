@@ -436,7 +436,10 @@ mod tests {
         let toml_str = toml::to_string_pretty(&snapshot).unwrap();
         let deserialized: SyncSnapshot = toml::from_str(&toml_str).unwrap();
         assert_eq!(snapshot.metadata.version, deserialized.metadata.version);
-        assert!(deserialized.entries.is_empty());
+        assert_eq!(
+            deserialized.entries,
+            [] as [crate::ops::sync::model::SyncEntry; 0]
+        );
     }
 
     #[test]
@@ -454,7 +457,7 @@ mod tests {
         assert!(!config.sync.auto_push);
         assert_eq!(config.sync.conflict_strategy, ConflictStrategy::Ask);
         assert!(config.sync.remote_url.is_none());
-        assert!(config.manifest.sync_keys.is_empty());
+        assert_eq!(config.manifest.sync_keys, [] as [std::string::String; 0]);
     }
 
     #[test]
@@ -543,7 +546,10 @@ mod tests {
         .unwrap();
         assert_eq!(snapshot.metadata.version, 1);
         assert_eq!(snapshot.metadata.created_by, "test-machine-a1b2");
-        assert!(snapshot.entries.is_empty());
+        assert_eq!(
+            snapshot.entries,
+            [] as [crate::ops::sync::model::SyncEntry; 0]
+        );
     }
 
     #[test]

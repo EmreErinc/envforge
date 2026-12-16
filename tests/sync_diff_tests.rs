@@ -24,8 +24,8 @@ fn local(pairs: &[(&str, &str)]) -> Vec<(String, String)> {
 fn test_compute_diff_modified_only() {
     let diff = compute_diff(&local(&[("A", "2")]), &[entry("A", "1")]);
     assert_eq!(diff.modified.len(), 1);
-    assert!(diff.added.is_empty());
-    assert!(diff.removed.is_empty());
+    assert_eq!(diff.added, [] as [envforge::ops::sync::DiffEntry; 0]);
+    assert_eq!(diff.removed, [] as [envforge::ops::sync::DiffEntry; 0]);
     assert_eq!(diff.modified[0].local_value.as_deref(), Some("2"));
     assert_eq!(diff.modified[0].remote_value.as_deref(), Some("1"));
 }

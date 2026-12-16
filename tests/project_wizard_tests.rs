@@ -138,7 +138,10 @@ fn test_parse_schema_keys_empty() {
     std::fs::write(&path, "# empty schema\n").unwrap();
 
     let keys = parse_schema_keys(&path).unwrap();
-    assert!(keys.is_empty());
+    assert_eq!(
+        keys,
+        [] as [(std::string::String, std::string::String, bool); 0]
+    );
 
     let _ = std::fs::remove_dir_all(&temp);
 }
@@ -289,7 +292,7 @@ fn test_wizard_non_interactive_empty_dir() {
     };
     let report = run_wizard(&temp, &opts).unwrap();
 
-    assert!(!report.project_name.is_empty());
+    assert_ne!(report.project_name, "");
     assert_eq!(report.environments, vec!["development".to_string()]);
     assert_eq!(report.schema_keys, 0);
     assert!(temp.join(".envforge.project.toml").exists());
@@ -473,7 +476,10 @@ fn test_wizard_reset_clears_completed_steps() {
 
     let detected = detect_project_config(&temp).unwrap();
     let cfg_before = load_project_config(&detected).unwrap();
-    assert!(!cfg_before.wizard.completed_steps.is_empty());
+    assert_ne!(
+        cfg_before.wizard.completed_steps,
+        [] as [std::string::String; 0]
+    );
 
     let with_reset = WizardOptions {
         force: false,
@@ -509,7 +515,7 @@ fn test_wizard_already_complete_short_circuits() {
 
     // Second non-interactive run with no force/reset → no step re-runs
     let report = run_wizard(&temp, &base).unwrap();
-    assert!(report.steps_run.is_empty());
+    assert_eq!(report.steps_run, [] as [std::string::String; 0]);
 
     let _ = std::fs::remove_dir_all(&temp);
 }

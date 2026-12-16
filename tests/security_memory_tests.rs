@@ -149,21 +149,21 @@ fn test_zeroize_empty_string_should_not_panic() {
     let value = String::new();
     let mut bytes = value.into_bytes();
     bytes.zeroize();
-    assert!(bytes.is_empty());
+    assert_eq!(bytes, [] as [u8; 0]);
 }
 
 #[test]
 fn test_zeroize_empty_string_vec_should_not_panic() {
     let mut data: Vec<String> = Vec::new();
     secure_memory::zeroize_strings(&mut data);
-    assert!(data.is_empty());
+    assert_eq!(data, [] as [std::string::String; 0]);
 }
 
 #[test]
 fn test_zeroize_empty_u8_vec_should_not_panic() {
     let mut data: Vec<u8> = Vec::new();
     secure_memory::zeroize_vec_u8(&mut data);
-    assert!(data.is_empty());
+    assert_eq!(data, [] as [u8; 0]);
 }
 
 // ═══════════════════════════════════════════════════════════════

@@ -102,8 +102,8 @@ mod tests {
         ];
         let diff = compute_diff(&local, &[]);
         assert_eq!(diff.added.len(), 2);
-        assert!(diff.modified.is_empty());
-        assert!(diff.removed.is_empty());
+        assert_eq!(diff.modified, [] as [crate::ops::sync::model::DiffEntry; 0]);
+        assert_eq!(diff.removed, [] as [crate::ops::sync::model::DiffEntry; 0]);
         assert_eq!(diff.added[0].key, "KEY_A");
         assert_eq!(diff.added[1].key, "KEY_B");
     }
@@ -125,8 +125,8 @@ mod tests {
             },
         ];
         let diff = compute_diff(&[], &snapshot);
-        assert!(diff.added.is_empty());
-        assert!(diff.modified.is_empty());
+        assert_eq!(diff.added, [] as [crate::ops::sync::model::DiffEntry; 0]);
+        assert_eq!(diff.modified, [] as [crate::ops::sync::model::DiffEntry; 0]);
         assert_eq!(diff.removed.len(), 2);
     }
 
@@ -140,11 +140,11 @@ mod tests {
             group: None,
         }];
         let diff = compute_diff(&local, &snapshot);
-        assert!(diff.added.is_empty());
+        assert_eq!(diff.added, [] as [crate::ops::sync::model::DiffEntry; 0]);
         assert_eq!(diff.modified.len(), 1);
         assert_eq!(diff.modified[0].local_value, Some("new_val".to_string()));
         assert_eq!(diff.modified[0].remote_value, Some("old_val".to_string()));
-        assert!(diff.removed.is_empty());
+        assert_eq!(diff.removed, [] as [crate::ops::sync::model::DiffEntry; 0]);
     }
 
     #[test]

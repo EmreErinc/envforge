@@ -608,14 +608,20 @@ mod tests {
         let settings_path = tmp.path().join(".claude").join("settings.json");
         let content: serde_json::Value =
             serde_json::from_str(&std::fs::read_to_string(&settings_path).unwrap()).unwrap();
-        assert!(content["hooks"]["PreToolUse"]
-            .as_array()
-            .unwrap()
-            .is_empty());
-        assert!(content["hooks"]["PostToolUse"]
-            .as_array()
-            .unwrap()
-            .is_empty());
+        assert_eq!(
+            content["hooks"]["PreToolUse"]
+                .as_array()
+                .unwrap()
+                .as_slice(),
+            &[] as &[serde_json::Value]
+        );
+        assert_eq!(
+            content["hooks"]["PostToolUse"]
+                .as_array()
+                .unwrap()
+                .as_slice(),
+            &[] as &[serde_json::Value]
+        );
     }
 
     #[test]

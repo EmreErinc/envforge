@@ -180,7 +180,7 @@ mod tests {
         let e = env(&[("STRIPE_KEY", "sk_live_abc"), ("FOO", "bar")]);
         let (out, r) = apply(&e, &decision(false, &[]));
         assert_eq!(out, e);
-        assert!(r.scrubbed_keys.is_empty());
+        assert_eq!(r.scrubbed_keys, [] as [std::string::String; 0]);
     }
 
     #[test]
@@ -217,7 +217,7 @@ mod tests {
         let e = env(&[("API_KEY", "abc1234567890")]);
         let (out, r) = apply(&e, &decision(true, &["API_KEY"]));
         assert_eq!(out.get("API_KEY"), Some(&"abc1234567890".into()));
-        assert!(r.scrubbed_keys.is_empty());
+        assert_eq!(r.scrubbed_keys, [] as [std::string::String; 0]);
         assert_eq!(r.preserved_keys, vec!["API_KEY".to_string()]);
     }
 
@@ -288,8 +288,8 @@ mod tests {
     fn empty_env_is_no_op() {
         let (out, r) = apply(&HashMap::new(), &decision(true, &[]));
         assert!(out.is_empty());
-        assert!(r.scrubbed_keys.is_empty());
-        assert!(r.preserved_keys.is_empty());
+        assert_eq!(r.scrubbed_keys, [] as [std::string::String; 0]);
+        assert_eq!(r.preserved_keys, [] as [std::string::String; 0]);
     }
 
     #[test]

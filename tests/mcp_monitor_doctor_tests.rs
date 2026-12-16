@@ -85,7 +85,7 @@ fn test_reverify_ttl_env_override_parsed() {
 fn test_reverify_state_default() {
     let state = McpReverifyState::default();
     assert!(state.last_verify_at.is_none());
-    assert!(state.last_known_bad.is_empty());
+    assert_eq!(state.last_known_bad, [] as [std::string::String; 0]);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -135,9 +135,9 @@ fn test_build_mcp_section_empty_lockfile() {
     assert!(section.lockfile_exists);
     assert_eq!(section.pinned_server_count, 0);
     assert_eq!(section.known_bad_count, 0);
-    assert!(section.known_bad_servers.is_empty());
+    assert_eq!(section.known_bad_servers, [] as [std::string::String; 0]);
     assert!(!section.has_critical_findings());
-    assert!(!section.feed_version.is_empty());
+    assert_ne!(section.feed_version, "");
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

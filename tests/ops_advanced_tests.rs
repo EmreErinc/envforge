@@ -270,7 +270,7 @@ fn test_check_conflict_detects_change() {
 #[test]
 fn test_generate_diff_from_strings_no_change() {
     let diff = generate_diff_from_strings("same\n", "same\n", "test.txt");
-    assert!(diff.is_empty());
+    assert_eq!(diff, "");
 }
 
 #[test]

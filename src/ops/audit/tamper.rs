@@ -344,7 +344,7 @@ pub fn verify_integrity(path: &Path) -> Result<IntegrityResult, TamperError> {
             });
         }
 
-        prev_hash = Some(event.entry_hash.clone());
+        prev_hash = Some(event.entry_hash);
     }
 
     let valid = breaks.is_empty();
@@ -602,7 +602,7 @@ mod tests {
         let alerts = check_tamper(&result.path).unwrap();
         assert!(!alerts.is_empty());
         assert_eq!(alerts[0].severity, AlertSeverity::Critical);
-        assert!(!alerts[0].message.is_empty());
+        assert_ne!(alerts[0].message, "");
     }
 
     #[test]

@@ -407,14 +407,14 @@ mod tests {
     fn test_base64_min_length_filter() {
         let short = base64::engine::general_purpose::STANDARD.encode("hi");
         let results = find_and_decode_base64(&short, 20);
-        assert!(results.is_empty());
+        assert_eq!(results, [] as [std::string::String; 0]);
     }
 
     #[test]
     fn test_base64_no_false_positives() {
         let input = "just some normal text without any base64";
         let results = find_and_decode_base64(input, 20);
-        assert!(results.is_empty());
+        assert_eq!(results, [] as [std::string::String; 0]);
     }
 
     // ─── Split Strings ─────────────────────────────────────
@@ -481,7 +481,7 @@ mod tests {
         let results = hardener.harden(&input);
 
         // Should find: base64 decoded secret + assembled string
-        assert!(!results.is_empty());
+        assert_ne!(results, [] as [crate::ops::hardening::HardenedString; 0]);
         assert!(results.iter().any(|r| r.text == secret));
     }
 
@@ -497,7 +497,7 @@ mod tests {
         };
         let hardener = HardenInput::new(config);
         let results = hardener.harden("some input");
-        assert!(results.is_empty());
+        assert_eq!(results, [] as [crate::ops::hardening::HardenedString; 0]);
     }
 
     #[test]

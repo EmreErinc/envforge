@@ -80,5 +80,8 @@ fn test_zeroize_secrets_clears_vec() {
         ("DB_PASS".to_string(), "hunter2".to_string()),
     ];
     zeroize_secrets(&mut secrets);
-    assert!(secrets.is_empty());
+    assert_eq!(
+        secrets,
+        [] as [(std::string::String, std::string::String); 0]
+    );
 }

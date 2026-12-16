@@ -106,8 +106,8 @@ fn test_diff_added_removed_changed() {
 fn test_diff_identical_boms_no_changes() {
     let bom = build("p", &[("A", Some("a")), ("B", Some("b"))], &[]);
     let d = diff(&bom, &bom.clone());
-    assert!(d.added.is_empty());
-    assert!(d.removed.is_empty());
+    assert_eq!(d.added, [] as [std::string::String; 0]);
+    assert_eq!(d.removed, [] as [std::string::String; 0]);
     assert!(d.changed.is_empty());
     assert_eq!(d.unchanged_count, 2);
 }

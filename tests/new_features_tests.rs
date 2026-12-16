@@ -989,7 +989,7 @@ fn test_op_error_from_json_error() {
 
     let json_err = serde_json::from_str::<serde_json::Value>("{bad").unwrap_err();
     let err: OpError = json_err.into();
-    assert!(!err.to_string().is_empty());
+    assert_ne!(err.to_string(), "");
 }
 
 #[test]

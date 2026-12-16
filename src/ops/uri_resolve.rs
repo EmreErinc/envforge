@@ -439,14 +439,20 @@ QUOTED_SINGLE='single quoted'
     #[test]
     fn test_parse_uri_content_empty() {
         let entries = parse_uri_content("");
-        assert!(entries.is_empty());
+        assert_eq!(
+            entries,
+            [] as [(std::string::String, std::string::String); 0]
+        );
     }
 
     #[test]
     fn test_parse_uri_content_comments_only() {
         let content = "# just comments\n# nothing else\n";
         let entries = parse_uri_content(content);
-        assert!(entries.is_empty());
+        assert_eq!(
+            entries,
+            [] as [(std::string::String, std::string::String); 0]
+        );
     }
 
     #[test]

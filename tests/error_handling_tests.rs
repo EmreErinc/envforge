@@ -450,7 +450,7 @@ fn test_serialize_with_special_chars() {
     };
 
     let serialized = shell_file.serialize();
-    assert!(!serialized.is_empty());
+    assert_ne!(serialized, "");
 }
 
 #[test]

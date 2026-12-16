@@ -72,8 +72,14 @@ fn test_parse_uri_content_edge_cases() {
     assert_eq!(unclosed, vec![("K".to_string(), "\"unclosed".to_string())]);
 
     // Empty key (line starts with '=') is dropped; line without '=' is dropped.
-    assert!(parse_uri_content("=value").is_empty());
-    assert!(parse_uri_content("noequals").is_empty());
+    assert_eq!(
+        parse_uri_content("=value"),
+        [] as [(std::string::String, std::string::String); 0]
+    );
+    assert_eq!(
+        parse_uri_content("noequals"),
+        [] as [(std::string::String, std::string::String); 0]
+    );
 
     // Internal spaces in key are preserved (only ends are trimmed).
     let spaced = parse_uri_content("KEY WITH SPACE=val");

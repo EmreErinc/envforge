@@ -106,5 +106,5 @@ fn test_search_result_has_matched_indices() {
     let results = fuzzy_search(&entries, "db");
     assert!(!results.is_empty());
     let first = &results[0];
-    assert!(!first.matched_indices.is_empty());
+    assert_ne!(first.matched_indices, [] as [usize; 0]);
 }

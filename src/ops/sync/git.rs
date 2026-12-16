@@ -671,13 +671,13 @@ mod tests {
     #[test]
     fn test_parse_git_status_empty() {
         let statuses = parse_git_status("");
-        assert!(statuses.is_empty());
+        assert_eq!(statuses, [] as [crate::ops::sync::model::FileStatus; 0]);
     }
 
     #[test]
     fn test_parse_git_log_empty() {
         let commits = parse_git_log("");
-        assert!(commits.is_empty());
+        assert_eq!(commits, [] as [crate::ops::sync::model::GitCommitInfo; 0]);
     }
 
     #[test]

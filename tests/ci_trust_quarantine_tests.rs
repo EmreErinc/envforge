@@ -24,7 +24,7 @@ fn test_apply_disabled_is_passthrough() {
     let e = env(&[("API_KEY", "secret")]);
     let (out, report) = apply(&e, &decision(false, &[]));
     assert_eq!(out, e);
-    assert!(report.scrubbed_keys.is_empty());
+    assert_eq!(report.scrubbed_keys, [] as [std::string::String; 0]);
 }
 
 #[test]

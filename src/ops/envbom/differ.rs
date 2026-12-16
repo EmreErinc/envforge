@@ -180,8 +180,8 @@ mod tests {
         let a = build(vec![("X", Some("v"))]);
         let b = build(vec![("X", Some("v"))]);
         let d = diff(&a, &b);
-        assert!(d.added.is_empty());
-        assert!(d.removed.is_empty());
+        assert_eq!(d.added, [] as [std::string::String; 0]);
+        assert_eq!(d.removed, [] as [std::string::String; 0]);
         assert!(d.changed.is_empty());
         assert_eq!(d.unchanged_count, 1);
     }
@@ -192,7 +192,7 @@ mod tests {
         let b = build(vec![("NEW", Some("v"))]);
         let d = diff(&a, &b);
         assert_eq!(d.added, vec!["NEW".to_string()]);
-        assert!(d.removed.is_empty());
+        assert_eq!(d.removed, [] as [std::string::String; 0]);
     }
 
     #[test]
@@ -201,7 +201,7 @@ mod tests {
         let b = build(vec![]);
         let d = diff(&a, &b);
         assert_eq!(d.removed, vec!["OLD".to_string()]);
-        assert!(d.added.is_empty());
+        assert_eq!(d.added, [] as [std::string::String; 0]);
     }
 
     #[test]

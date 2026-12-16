@@ -1037,7 +1037,7 @@ mod tests {
 
         let (count, keys, backup) = harden_mcp_config(tmp.path(), false).unwrap();
         assert_eq!(count, 0);
-        assert!(keys.is_empty());
+        assert_eq!(keys, [] as [std::string::String; 0]);
         assert!(backup.is_none());
     }
 

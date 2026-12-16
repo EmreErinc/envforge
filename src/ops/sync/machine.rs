@@ -161,7 +161,7 @@ mod tests {
     fn test_set_override() {
         let (_dir, sync_path) = setup_sync();
         let warnings = set_override(&sync_path, "test-a1b2", "DB_HOST", "localhost").unwrap();
-        assert!(warnings.is_empty()); // key is synced
+        assert_eq!(warnings, [] as [std::string::String; 0]); // key is synced
 
         let overrides = list_overrides(&sync_path, "test-a1b2").unwrap();
         assert_eq!(overrides.get("DB_HOST"), Some(&"localhost".to_string()));

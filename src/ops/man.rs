@@ -451,7 +451,7 @@ mod tests {
     fn test_suggest_similar_no_match() {
         let pages = load_man_pages();
         let suggestions = suggest_similar("zzzzzzzzz", &pages);
-        assert!(suggestions.is_empty());
+        assert_eq!(suggestions, [] as [std::string::String; 0]);
     }
 
     #[test]

@@ -15,7 +15,10 @@ fn test_default_config_has_expected_values() {
     assert!(config.files.use_reference_file);
     assert_eq!(config.offsets.header_protected_lines, 0);
     assert_eq!(config.offsets.footer_protected_lines, 0);
-    assert!(config.protected_blocks.markers.is_empty());
+    assert_eq!(
+        config.protected_blocks.markers,
+        [] as [std::string::String; 0]
+    );
 }
 
 #[test]
@@ -453,9 +456,9 @@ fn test_config_default_has_required_fields() {
     let config = AppConfig::default();
 
     // All required fields must be present
-    assert!(!config.general.default_shell.is_empty());
-    assert!(!config.files.primary.is_empty());
-    assert!(!config.files.reference.is_empty());
+    assert_ne!(config.general.default_shell, "");
+    assert_ne!(config.files.primary, "");
+    assert_ne!(config.files.reference, "");
 }
 
 #[test]

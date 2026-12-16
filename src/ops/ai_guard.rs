@@ -375,7 +375,7 @@ mod tests {
             None,
             None,
         );
-        assert!(result.warnings.is_empty());
+        assert_eq!(result.warnings, [] as [std::string::String; 0]);
     }
 
     #[test]
@@ -410,7 +410,7 @@ mod tests {
             None,
             None,
         );
-        assert!(result.warnings.is_empty());
+        assert_eq!(result.warnings, [] as [std::string::String; 0]);
     }
 
     // ─── PostTool guard ────────────────────────────────────
@@ -444,7 +444,7 @@ mod tests {
             None,
             None,
         );
-        assert!(result.warnings.is_empty());
+        assert_eq!(result.warnings, [] as [std::string::String; 0]);
     }
 
     // ─── Short secret values are skipped ───────────────────
@@ -462,7 +462,7 @@ mod tests {
             None,
             None,
         );
-        assert!(result.warnings.is_empty());
+        assert_eq!(result.warnings, [] as [std::string::String; 0]);
     }
 
     #[test]
@@ -516,7 +516,7 @@ mod tests {
 
         assert!(result.is_some());
         let findings = result.unwrap();
-        assert!(!findings.is_empty());
+        assert_ne!(findings, [] as [std::string::String; 0]);
         assert!(findings.iter().any(|f| f.contains("No such file")));
     }
 

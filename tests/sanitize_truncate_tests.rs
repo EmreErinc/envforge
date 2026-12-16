@@ -67,5 +67,5 @@ fn test_mask_value_no_panic_on_multibyte_boundary() {
 
     // mcp_scan::mask_value (already char-based) must also stay panic-free.
     let masked2 = envforge::ops::mcp_scan::mask_value("日本語トークンの値");
-    assert!(!masked2.is_empty());
+    assert_ne!(masked2, "");
 }

@@ -647,7 +647,7 @@ fn test_config_env_without_description() {
 #[test]
 fn test_wizard_state_default_empty() {
     let state = WizardState::default();
-    assert!(state.completed_steps.is_empty());
+    assert_eq!(state.completed_steps, [] as [std::string::String; 0]);
 }
 
 // ─── Additional Edge-Case Tests ───────────────────────────

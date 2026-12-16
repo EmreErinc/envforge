@@ -194,6 +194,6 @@ mod tests {
     #[test]
     fn test_diff_both_empty() {
         let diff = generate_diff_from_strings("", "", "test.sh");
-        assert!(diff.is_empty());
+        assert_eq!(diff, "");
     }
 }

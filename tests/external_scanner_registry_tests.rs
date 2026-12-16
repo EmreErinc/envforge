@@ -55,8 +55,8 @@ fn test_registry_enabled_iterates_only_enabled() {
 #[test]
 fn test_external_scanner_config_defaults() {
     let c = ExternalScannerConfig::default();
-    assert!(c.command.is_empty());
-    assert!(c.args.is_empty());
+    assert_eq!(c.command, "");
+    assert_eq!(c.args, [] as [std::string::String; 0]);
     assert!(c.enabled);
     assert_eq!(c.timeout_ms, 5000);
 }

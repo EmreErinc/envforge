@@ -331,7 +331,7 @@ fn test_full_crud_cycle() {
 #[test]
 fn test_clipboard_provider_name() {
     let name = clipboard_provider_name();
-    assert!(!name.is_empty());
+    assert_ne!(name, "");
 }
 
 // ═══════════════════════════════════════════════════════════════

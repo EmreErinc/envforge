@@ -530,8 +530,8 @@ pub fn start_proxy(
                         action: "denied_host".to_string(),
                         key: None,
                         keys_served: None,
-                        client_addr: client_addr.clone(),
-                        user_agent: user_agent.clone(),
+                        client_addr,
+                        user_agent,
                         granted: false,
                     };
                     log_audit(&entry);
@@ -607,8 +607,8 @@ pub fn start_proxy(
                             action: "denied_by_human".to_string(),
                             key: path.strip_prefix("/env/").map(|s| s.to_string()),
                             keys_served: None,
-                            client_addr: client_addr.clone(),
-                            user_agent: user_agent.clone(),
+                            client_addr,
+                            user_agent,
                             granted: false,
                         };
                         log_audit(&entry);

@@ -36,7 +36,10 @@ fn test_base64_decodes_embedded_payload() {
 #[test]
 fn test_base64_skips_below_min_length() {
     // "YWJj" decodes to "abc" but is shorter than min_length → ignored.
-    assert!(find_and_decode_base64("YWJj", 20).is_empty());
+    assert_eq!(
+        find_and_decode_base64("YWJj", 20),
+        [] as [std::string::String; 0]
+    );
 }
 
 // ---- detect_split_strings --------------------------------------------------

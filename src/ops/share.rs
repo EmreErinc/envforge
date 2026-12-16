@@ -238,7 +238,7 @@ mod tests {
         ];
 
         let encrypted = create_share(&entries, &pubkey, None).expect("create_share");
-        assert!(!encrypted.is_empty());
+        assert_ne!(encrypted, [] as [u8; 0]);
 
         let package = receive_share_with_identity(&encrypted, &identity).expect("receive_share");
         assert_eq!(package.metadata.key_count, 2);

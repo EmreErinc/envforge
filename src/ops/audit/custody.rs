@@ -759,6 +759,6 @@ mod tests {
     fn test_find_matching_secrets_no_match() {
         let events = test_events();
         let matches = find_matching_secrets(&events, "NONEXISTENT");
-        assert!(matches.is_empty());
+        assert_eq!(matches, [] as [std::string::String; 0]);
     }
 }

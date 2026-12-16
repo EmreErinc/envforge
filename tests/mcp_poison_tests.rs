@@ -231,7 +231,10 @@ fn test_benign_description_no_findings() {
 #[test]
 fn test_empty_description_no_findings() {
     let findings = DescriptionScanner::scan("t", "").unwrap();
-    assert!(findings.is_empty());
+    assert_eq!(
+        findings,
+        [] as [envforge::ops::mcp_poison::PoisonFinding; 0]
+    );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -305,7 +308,10 @@ fn test_schema_enum_restricted_not_flagged() {
         schema,
     })
     .unwrap();
-    assert!(findings.is_empty());
+    assert_eq!(
+        findings,
+        [] as [envforge::ops::mcp_poison::PoisonFinding; 0]
+    );
 }
 
 #[test]
@@ -321,7 +327,10 @@ fn test_schema_pattern_restricted_not_flagged() {
         schema,
     })
     .unwrap();
-    assert!(findings.is_empty());
+    assert_eq!(
+        findings,
+        [] as [envforge::ops::mcp_poison::PoisonFinding; 0]
+    );
 }
 
 #[test]
@@ -354,7 +363,10 @@ fn test_schema_benign_no_findings() {
         schema,
     })
     .unwrap();
-    assert!(findings.is_empty());
+    assert_eq!(
+        findings,
+        [] as [envforge::ops::mcp_poison::PoisonFinding; 0]
+    );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -418,7 +430,10 @@ fn test_blob_scanner_benign_no_findings() {
         },
     ];
     let findings = BlobScanner::scan(&tools).unwrap();
-    assert!(findings.is_empty());
+    assert_eq!(
+        findings,
+        [] as [envforge::ops::mcp_poison::PoisonFinding; 0]
+    );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

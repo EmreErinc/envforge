@@ -56,7 +56,7 @@ fn test_concurrent_serialization_no_panic() {
             let f = Arc::clone(&file);
             thread::spawn(move || {
                 let serialized = f.serialize();
-                assert!(!serialized.is_empty());
+                assert_ne!(serialized, "");
             })
         })
         .collect();
@@ -309,7 +309,7 @@ fn test_concurrent_ops_with_shared_data() {
                 // ShellFile doesn't implement Clone, so we use Arc for thread-safe access
                 assert_eq!(f.lines.len(), 2);
                 let content = f.serialize();
-                assert!(!content.is_empty());
+                assert_ne!(content, "");
             })
         })
         .collect();

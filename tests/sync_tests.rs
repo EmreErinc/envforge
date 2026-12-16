@@ -388,7 +388,7 @@ fn test_init_fresh_creates_complete_structure() {
     )
     .unwrap();
     assert_eq!(snapshot.metadata.version, 1);
-    assert!(snapshot.entries.is_empty());
+    assert_eq!(snapshot.entries, [] as [envforge::ops::sync::SyncEntry; 0]);
 }
 
 #[test]
@@ -469,7 +469,7 @@ fn test_snapshot_empty_factory() {
     let snapshot = SyncSnapshot::empty("my-machine");
     assert_eq!(snapshot.metadata.version, 1);
     assert_eq!(snapshot.metadata.created_by, "my-machine");
-    assert!(snapshot.entries.is_empty());
+    assert_eq!(snapshot.entries, [] as [envforge::ops::sync::SyncEntry; 0]);
     // created_at should be a valid timestamp
     assert!(snapshot.metadata.created_at.contains('T'));
 }
@@ -482,7 +482,7 @@ fn test_config_new_factory_without_remote() {
     assert!(!config.sync.default_sync);
     assert!(!config.sync.auto_push);
     assert_eq!(config.sync.conflict_strategy, ConflictStrategy::Ask);
-    assert!(config.manifest.sync_keys.is_empty());
+    assert_eq!(config.manifest.sync_keys, [] as [std::string::String; 0]);
 }
 
 #[test]
@@ -516,7 +516,7 @@ fn test_git_init_and_status() {
     assert!(repo_path.join(".git").is_dir());
 
     let status = git.status().unwrap();
-    assert!(status.is_empty()); // Empty repo, no files
+    assert_eq!(status, [] as [envforge::ops::sync::FileStatus; 0]); // Empty repo, no files
 }
 
 #[test]

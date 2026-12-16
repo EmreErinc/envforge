@@ -1182,8 +1182,8 @@ mod tests {
 
         let expected_files: usize = registry::REGISTRY.iter().map(|s| s.files.len()).sum();
         assert_eq!(result.files_created.len(), expected_files);
-        assert!(result.files_updated.is_empty());
-        assert!(result.files_skipped.is_empty());
+        assert_eq!(result.files_updated, [] as [std::path::PathBuf; 0]);
+        assert_eq!(result.files_skipped, [] as [std::path::PathBuf; 0]);
 
         // Verify file contents
         let ignore = std::fs::read_to_string(tmp.path().join(".envforgeignore")).unwrap();
@@ -1219,8 +1219,8 @@ mod tests {
 
         // Second run — everything should be skipped
         let r2 = create_fence(tmp.path(), false).unwrap();
-        assert!(r2.files_created.is_empty());
-        assert!(r2.files_updated.is_empty());
+        assert_eq!(r2.files_created, [] as [std::path::PathBuf; 0]);
+        assert_eq!(r2.files_updated, [] as [std::path::PathBuf; 0]);
         assert_eq!(r2.files_skipped.len(), expected_files);
 
         // Verify files haven't been duplicated
@@ -1275,7 +1275,7 @@ mod tests {
 
     #[test]
     fn test_known_tools_nonempty_and_unique() {
-        assert!(!KNOWN_TOOLS.is_empty());
+        assert_ne!(KNOWN_TOOLS, []);
         let names: Vec<&str> = KNOWN_TOOLS.iter().map(|(n, _)| *n).collect();
         let unique: std::collections::HashSet<_> = names.iter().collect();
         assert_eq!(
@@ -1444,9 +1444,9 @@ mod tests {
             expected_files,
             "default config must create all registry files"
         );
-        assert!(result.files_updated.is_empty());
+        assert_eq!(result.files_updated, [] as [std::path::PathBuf; 0]);
         // The skipped list should be empty (all enabled, fresh dir)
-        assert!(result.files_skipped.is_empty());
+        assert_eq!(result.files_skipped, [] as [std::path::PathBuf; 0]);
     }
 
     /// check_fence_status_with: disabled target does not make status Partial.
