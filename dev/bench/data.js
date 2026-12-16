@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1789717441170,
+  "lastUpdate": 1797451886978,
   "repoUrl": "https://github.com/EmreErinc/envforge",
   "entries": {
     "Benchmark": [
@@ -1389,6 +1389,52 @@ window.BENCHMARK_DATA = {
             "name": "security/redact_secrets_in_message",
             "value": 349,
             "range": "± 0",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "emreerinc@emre-MacBook-Air.local",
+            "name": "emre erinc"
+          },
+          "committer": {
+            "email": "emreerinc@emre-MacBook-Air.local",
+            "name": "emre erinc"
+          },
+          "distinct": true,
+          "id": "54d47a721b1f3c4eefd36d0fe7006ce27abdd6a1",
+          "message": "ci: restore tracked files before benchmark storage\n\nTests run from the repo root and regenerate the tracked .env.ai.md;\nbenchmark-action switches to gh-pages and fails on a dirty tree.\nDiscard generated changes after benchmarks and revert the accidental\n.env.ai.md update.",
+          "timestamp": "2026-12-16T23:01:56+03:00",
+          "tree_id": "4d72c10d113ec27b023e1efeefd2e8b5c7813b81",
+          "url": "https://github.com/EmreErinc/envforge/commit/54d47a721b1f3c4eefd36d0fe7006ce27abdd6a1"
+        },
+        "date": 1797451885798,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "parser/roundtrip_small",
+            "value": 1141,
+            "range": "± 36",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parser/roundtrip_large_500_exports",
+            "value": 429470,
+            "range": "± 17182",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "sync/compute_diff_small",
+            "value": 188,
+            "range": "± 13",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "security/redact_secrets_in_message",
+            "value": 199,
+            "range": "± 5",
             "unit": "ns/iter"
           }
         ]
