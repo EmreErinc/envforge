@@ -30,14 +30,14 @@ pub fn generate_secret(opts: &SecretGenOpts) -> String {
         SecretGenFormat::UuidV4 => uuid::Uuid::new_v4().to_string(),
         SecretGenFormat::Hex => {
             let bytes: Vec<u8> = (0..(opts.length / 2).max(1))
-                .map(|_| rng.random())
+                .map(|_| rng.random::<u8>())
                 .collect();
             hex::encode(bytes)
         }
         SecretGenFormat::Base64 => {
             use base64::Engine;
             let bytes: Vec<u8> = (0..(opts.length * 3 / 4).max(1))
-                .map(|_| rng.random())
+                .map(|_| rng.random::<u8>())
                 .collect();
             base64::engine::general_purpose::STANDARD.encode(bytes)
         }

@@ -40,6 +40,7 @@ If you discover a security vulnerability in EnvForge, please report it responsib
 - Key generation: Automatic on first `encrypt` command; auto-generated keypair with explicit permission hardening
 - Credential encryption: Mandatory by construction for all providers except those with explicit `NotSupported` justification
 - RUSTSEC-2024-0433 mitigation: `age` crate compiled without `plugin` feature; arbitrary code execution vector eliminated
+- Windows key storage: Windows has no POSIX mode bits. Key, recovery-key, snapshot, cache, and audit files written on Windows inherit the ACLs of the per-user config directory (`%APPDATA%\envforge\…`), which by default grant access only to the owning user (plus `SYSTEM` and local `Administrators`). `O_NOFOLLOW` is replaced by refusing non-regular files (symlinks/reparse points) before reading the key. Advisory locking uses `LockFileEx`, and close-on-exec is unnecessary because Rust spawns Windows children with `bInheritHandles = FALSE`. Keep the config directory private and never copy `age.key` to a shared location; `ENVFORGE_AGE_KEY` behaves the same way for headless/CI use.
 
 ### File Permissions
 
@@ -70,6 +71,16 @@ EnvForge automatically audits dependencies daily using `cargo audit` and `cargo 
 - `sha2` — File integrity hashing
 - `tempfile` — Atomic write operations
 - `serde_norway` — YAML serialization (replaces deprecated `serde_yaml`)
+
+### Accepted Advisory Exceptions
+
+`cargo deny check advisories` must pass with no unexplained ignores. The entries below are recorded in `deny.toml` because they are **blocked upstream** — the affected crate is pinned by a dependency of the `age` encryption stack, so no version bump inside EnvForge can resolve them. Review these on every `age` upgrade and delete the entry as soon as upstream ships the patched line.
+
+| Advisory | Crate (locked) | Patched | Blocked by | Notes |
+|----------|----------------|---------|------------|-------|
+| RUSTSEC-2026-0387 | `crypto-bigint` 0.5.5 | `>=0.7.6` | `age` → `p256` → `elliptic-curve` 0.13.8 requires the 0.5 line | Constant-time timing variability in arithmetic ops; not reachable from EnvForge input |
+| RUSTSEC-2026-0620 | `curve25519-dalek` 4.1.3 | `>=5.1.0` | `age` → `x25519-dalek` 2.0.1 | x86_64 AVX-512 scalar-multiplication backend bug; EnvForge only performs X25519 key wrapping |
+| RUSTSEC-2026-0543 | `chrono` 0.4.x | none (unmaintained) | informational advisory, no known vulnerability | 178 call sites across `src/`, `tests/`, `benches/`; migration to `jiff`/`time` tracked separately |
 
 ## Automated Security Scanning
 

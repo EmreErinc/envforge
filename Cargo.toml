@@ -73,6 +73,14 @@ rmcp = { version = "3.1.4", default-features = false, features = ["server", "tra
 dialoguer = "0.12"
 arboard = "3.6.1"
 
+[target.'cfg(windows)'.dependencies]
+# LockFileEx/UnlockFileEx for atomic_write's exclusive file lock (T-004)
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+] }
+
 [features]
 dangerous-execute-command = []
 # EnvForge MCP server (`envforge mcp`) — gated so core fence breadth builds

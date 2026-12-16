@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 use std::io::Write;
+#[cfg(unix)]
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -342,6 +343,12 @@ pub struct RotationPolicy {
 /// but IS safe on macOS (posix_spawn).
 ///
 /// We iterate FDs 3..max_fd because stdin=0, stdout=1, stderr=2 should remain open.
+///
+/// On Windows, `std::process::Command` creates the child with
+/// `bInheritHandles = FALSE` and does not pass any handles except the stdio
+/// pipes it explicitly configures, so there is nothing to mark and this is a
+/// no-op.
+#[cfg(unix)]
 pub fn close_fds_before_exec() -> std::io::Result<()> {
     let max_fd = unsafe { libc::sysconf(libc::_SC_OPEN_MAX) };
     let max_fd: i32 = if max_fd <= 0 { 1024 } else { max_fd as i32 };
@@ -357,15 +364,28 @@ pub fn close_fds_before_exec() -> std::io::Result<()> {
     Ok(())
 }
 
+/// Windows: handles are not inherited by spawned children unless explicitly
+/// opted in, so there is no close-on-exec gap to close.
+#[cfg(not(unix))]
+pub fn close_fds_before_exec() -> std::io::Result<()> {
+    Ok(())
+}
+
 /// Attach FD isolation (`close_fds_before_exec`) to a `Command`.
 ///
 /// Call this on every `Command` before `.output()` or `.spawn()` to ensure
 /// the child process cannot inherit EnvForge's open file descriptors.
+#[cfg(unix)]
 pub fn sandbox_command(cmd: &mut Command) {
     unsafe {
         cmd.pre_exec(close_fds_before_exec);
     }
 }
+
+/// Windows: children are spawned without handle inheritance, so the isolation
+/// already holds without a `pre_exec` hook (which does not exist on Windows).
+#[cfg(not(unix))]
+pub fn sandbox_command(_cmd: &mut Command) {}
 
 // ─── Provider Registry ───────────────────────────────────────
 

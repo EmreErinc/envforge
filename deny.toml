@@ -8,7 +8,15 @@ all-features = false
 [advisories]
 version = 2
 yanked = "deny"
-ignore = []
+# Reviewed exceptions. Every entry below is blocked upstream in `age`'s crypto
+# stack: no change inside EnvForge can remove it, only a major upstream bump can.
+# Re-check these on every `age` upgrade and drop the entry once patched.
+# Rationale and review notes: SECURITY.md -> "Accepted Advisory Exceptions".
+ignore = [
+    { id = "RUSTSEC-2026-0387", reason = "crypto-bigint 0.5.5 (patched >=0.7.6) is pinned by age -> p256 -> elliptic-curve 0.13.8, which requires the 0.5 line. Constant-time timing variability in arithmetic ops, not reachable from EnvForge input. Drop when age moves to elliptic-curve 0.14+." },
+    { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek 4.1.3 (patched >=5.1.0) is pinned by age -> x25519-dalek 2.0.1. x86_64 AVX-512 scalar-multiplication backend bug; EnvForge only uses x25519 key wrapping. Drop when x25519-dalek/age ships curve25519-dalek 5.x." },
+    { id = "RUSTSEC-2026-0543", reason = "chrono is unmaintained: informational advisory with no patched version and no known vulnerability. Used at 178 call sites across src/tests/benches; migration to jiff/time is a separate tracked refactor." },
+]
 
 [licenses]
 version = 2

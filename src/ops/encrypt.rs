@@ -132,9 +132,21 @@ pub fn ensure_age_key() -> Result<Zeroizing<String>, EncryptError> {
 
         #[cfg(not(unix))]
         {
-            Err(EncryptError::KeyError(
-                "secure age key reads require a unix-like OS".into(),
-            ))
+            // Windows: refuse symlinks/reparse points outright instead of
+            // relying on O_NOFOLLOW, then read the regular file. File
+            // permissions are governed by the profile's inherited ACLs (see
+            // SECURITY.md → Windows key storage).
+            let meta = std::fs::symlink_metadata(&path)
+                .map_err(|e| EncryptError::KeyError(format!("Cannot stat age key file: {}", e)))?;
+            if !meta.file_type().is_file() {
+                return Err(EncryptError::KeyError(format!(
+                    "age key file {} is not a regular file",
+                    path.display()
+                )));
+            }
+            let content = std::fs::read_to_string(&path)
+                .map_err(|e| EncryptError::KeyError(format!("Cannot read age key file: {}", e)))?;
+            Ok(Zeroizing::new(content))
         }
     } else {
         // Serialize first-run key generation within the process. Without this,
@@ -188,13 +200,17 @@ pub fn ensure_age_key() -> Result<Zeroizing<String>, EncryptError> {
 
         #[cfg(not(unix))]
         {
-            // EnvForge does not currently support secure key storage on
-            // non-unix targets (no portable way to set 0600 ACLs from
-            // tempfile before persist). Refuse to write the key rather
-            // than leak a world-readable private key on Windows.
-            return Err(EncryptError::KeyError(
-                "secure age key storage requires a unix-like OS".into(),
-            ));
+            // Windows: write via a temp file in the same directory and rename
+            // into place, same as Unix. There is no chmod equivalent; the file
+            // inherits the per-user ACLs of the config directory under the
+            // user profile (see SECURITY.md → Windows key storage).
+            let tempfile = tempfile::NamedTempFile::new_in(path.parent().unwrap_or(&path))
+                .map_err(|e| EncryptError::KeyError(format!("Cannot create temp file: {}", e)))?;
+            std::fs::write(tempfile.path(), &content)
+                .map_err(|e| EncryptError::KeyError(format!("Cannot write key: {}", e)))?;
+            tempfile.persist(&path).map_err(|e| {
+                EncryptError::KeyError(format!("Cannot persist key file: {}", e.error))
+            })?;
         }
 
         // Generate a recovery key alongside the primary key.
@@ -211,16 +227,10 @@ pub fn ensure_age_key() -> Result<Zeroizing<String>, EncryptError> {
         // the atomic rename. Otherwise data encrypted with our in-memory key
         // couldn't be decrypted once the other key won the file (flaky under
         // parallel first-run key generation).
-        #[cfg(unix)]
-        {
-            let final_content = std::fs::read_to_string(&path).map_err(|e| {
-                EncryptError::KeyError(format!("Cannot re-read key file after write: {}", e))
-            })?;
-            return Ok(Zeroizing::new(final_content));
-        }
-
-        #[allow(unreachable_code)]
-        Ok(Zeroizing::new(content))
+        let final_content = std::fs::read_to_string(&path).map_err(|e| {
+            EncryptError::KeyError(format!("Cannot re-read key file after write: {}", e))
+        })?;
+        Ok(Zeroizing::new(final_content))
     }
 }
 
@@ -285,9 +295,16 @@ pub fn generate_recovery_key() -> Result<(), EncryptError> {
 
     #[cfg(not(unix))]
     {
-        return Err(EncryptError::KeyError(
-            "secure recovery key storage requires a unix-like OS".into(),
-        ));
+        // Windows: same temp-file + rename strategy as the primary key; ACLs
+        // are inherited from the per-user config directory.
+        let tempfile =
+            tempfile::NamedTempFile::new_in(recovery_path.parent().unwrap_or(&recovery_path))
+                .map_err(|e| EncryptError::KeyError(format!("Cannot create temp file: {}", e)))?;
+        std::fs::write(tempfile.path(), &content)
+            .map_err(|e| EncryptError::KeyError(format!("Cannot write recovery key: {}", e)))?;
+        tempfile.persist(&recovery_path).map_err(|e| {
+            EncryptError::KeyError(format!("Cannot persist recovery key: {}", e.error))
+        })?;
     }
 
     eprintln!(

@@ -39,7 +39,15 @@ impl SpkiExtractor {
     pub fn new() -> Self {
         let mut roots = RootCertStore::empty();
         roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-        let config = ClientConfig::builder()
+        // rustls 0.23.48+ deprecates ring::default_provider() only because ring
+        // lacks post-quantum key exchange. EnvForge builds rustls with the
+        // `ring` feature (no aws-lc-rs) for a lighter, portable build, so select
+        // it explicitly here.
+        #[allow(deprecated)]
+        let provider = rustls::crypto::ring::default_provider();
+        let config = ClientConfig::builder_with_provider(Arc::new(provider))
+            .with_safe_default_protocol_versions()
+            .expect("ring crypto provider supports the default TLS versions")
             .with_root_certificates(roots)
             .with_no_client_auth();
         Self {

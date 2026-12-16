@@ -1,4 +1,5 @@
 use std::io::Write;
+#[cfg(unix)]
 use std::os::unix::io::AsRawFd;
 use std::path::{Path, PathBuf};
 
@@ -122,20 +123,77 @@ pub fn atomic_write(
     Ok(())
 }
 
-/// Acquire an advisory flock(LOCK_EX) on the target file.
+/// Acquire an exclusive advisory lock on the target file.
 ///
-/// Returns a guard that releases the lock on drop. Used by `atomic_write`
-/// to prevent TOCTOU between hash verification and atomic rename (T-004).
+/// Unix uses `flock(LOCK_EX)`; Windows uses `LockFileEx(LOCKFILE_EXCLUSIVE_LOCK)`
+/// over the whole file. Returns a guard that releases the lock on drop. Used by
+/// `atomic_write` to prevent TOCTOU between hash verification and atomic rename
+/// (T-004).
 struct LockGuard {
     _file: std::fs::File,
 }
 
+#[cfg(unix)]
 impl Drop for LockGuard {
     fn drop(&mut self) {
         unsafe {
             libc::flock(self._file.as_raw_fd(), libc::LOCK_UN);
         }
     }
+}
+
+#[cfg(windows)]
+impl Drop for LockGuard {
+    fn drop(&mut self) {
+        use std::os::windows::io::AsRawHandle;
+        use windows_sys::Win32::Storage::FileSystem::UnlockFileEx;
+        use windows_sys::Win32::System::IO::OVERLAPPED;
+        // Zeroed OVERLAPPED = whole-file lock, matching lock_file_exclusive.
+        let mut overlapped: OVERLAPPED = unsafe { std::mem::zeroed() };
+        unsafe {
+            UnlockFileEx(
+                self._file.as_raw_handle(),
+                0,
+                u32::MAX,
+                u32::MAX,
+                &mut overlapped,
+            );
+        }
+    }
+}
+
+#[cfg(unix)]
+fn lock_file_exclusive(file: &std::fs::File) -> i32 {
+    unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX) }
+}
+
+#[cfg(windows)]
+fn lock_file_exclusive(file: &std::fs::File) -> i32 {
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::Storage::FileSystem::{LockFileEx, LOCKFILE_EXCLUSIVE_LOCK};
+    use windows_sys::Win32::System::IO::OVERLAPPED;
+    let mut overlapped: OVERLAPPED = unsafe { std::mem::zeroed() };
+    // Blocks until granted (no LOCKFILE_FAIL_IMMEDIATELY), matching flock(LOCK_EX).
+    let ok = unsafe {
+        LockFileEx(
+            file.as_raw_handle(),
+            LOCKFILE_EXCLUSIVE_LOCK,
+            0,
+            u32::MAX,
+            u32::MAX,
+            &mut overlapped,
+        )
+    };
+    if ok != 0 {
+        0
+    } else {
+        -1
+    }
+}
+
+#[cfg(not(any(unix, windows)))]
+fn lock_file_exclusive(_file: &std::fs::File) -> i32 {
+    0
 }
 
 fn acquire_lock(path: &Path) -> Result<LockGuard, WriteError> {
@@ -150,7 +208,7 @@ fn acquire_lock(path: &Path) -> Result<LockGuard, WriteError> {
             source: e,
         })?;
 
-    let ret = unsafe { libc::flock(lock_file.as_raw_fd(), libc::LOCK_EX) };
+    let ret = lock_file_exclusive(&lock_file);
     if ret != 0 {
         let err = std::io::Error::last_os_error();
         return Err(WriteError::IoError {

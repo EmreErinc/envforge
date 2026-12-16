@@ -1,6 +1,16 @@
+//! Close-on-exec file wrapper (FD inheritance mitigation, T-001).
+//!
+//! On Unix this guarantees `FD_CLOEXEC` is set on the underlying file descriptor
+//! before it can be inherited by a spawned child process. On Windows, Rust's
+//! `std::process::Command` spawns children with `bInheritHandles = FALSE` and
+//! only passes explicitly configured stdio handles, so a wrapped `File` cannot
+//! leak into children; the wrapper reduces to a plain `File` holder there.
+
 use std::fs::File;
 use std::io;
 use std::ops::{Deref, DerefMut};
+
+#[cfg(unix)]
 use std::os::unix::io::{AsRawFd, FromRawFd, IntoRawFd, RawFd};
 
 /// A `File` wrapper that guarantees FD_CLOEXEC is set.
@@ -11,9 +21,12 @@ use std::os::unix::io::{AsRawFd, FromRawFd, IntoRawFd, RawFd};
 ///
 /// # Safety Invariant
 ///
-/// The inner `File` always has `FD_CLOEXEC` set. Any code that converts a raw `File` into a
+/// On Unix, the inner `File` always has `FD_CLOEXEC` set. Any code that converts a raw `File` into a
 /// `CloexecFile` via `From<File>` sets the flag before wrapping. Any code that constructs
 /// a `CloexecFile` from a raw fd sets the flag before wrapping.
+///
+/// On Windows the invariant is upheld by the spawn model: child processes do not
+/// inherit handles unless explicitly requested.
 ///
 /// # Examples
 ///
@@ -41,10 +54,11 @@ impl CloexecFile {
     /// Create a new file with `FD_CLOEXEC` set.
     pub fn create<P: AsRef<std::path::Path>>(path: P) -> io::Result<Self> {
         let file = File::create(path)?;
-        set_cloexec(file.as_raw_fd())?;
+        set_cloexec(&file)?;
         Ok(CloexecFile(file))
     }
 
+    #[cfg(unix)]
     fn open_cloexec<P: AsRef<std::path::Path>>(path: P) -> io::Result<File> {
         use std::os::unix::fs::OpenOptionsExt;
 
@@ -72,10 +86,19 @@ impl CloexecFile {
             target_os = "openbsd"
         )))]
         {
-            set_cloexec(file.as_raw_fd())?;
+            set_cloexec(&file)?;
         }
 
         Ok(file)
+    }
+
+    #[cfg(not(unix))]
+    fn open_cloexec<P: AsRef<std::path::Path>>(path: P) -> io::Result<File> {
+        std::fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .open(path)
     }
 }
 
@@ -93,6 +116,7 @@ impl DerefMut for CloexecFile {
     }
 }
 
+#[cfg(unix)]
 impl From<File> for CloexecFile {
     /// Convert a raw `File` into a `CloexecFile`, setting FD_CLOEXEC on the handle.
     ///
@@ -101,40 +125,65 @@ impl From<File> for CloexecFile {
     /// Panics if `fcntl(F_SETFD, FD_CLOEXEC)` fails. This should only happen on
     /// a closed or invalid fd, which indicates a programming error.
     fn from(file: File) -> Self {
-        set_cloexec(file.as_raw_fd()).expect("fcntl(F_SETFD, FD_CLOEXEC) failed on live fd");
+        set_cloexec(&file).expect("fcntl(F_SETFD, FD_CLOEXEC) failed on live fd");
         CloexecFile(file)
     }
 }
 
+#[cfg(not(unix))]
+impl From<File> for CloexecFile {
+    /// Windows: children do not inherit handles by default, so wrapping is enough.
+    fn from(file: File) -> Self {
+        CloexecFile(file)
+    }
+}
+
+#[cfg(unix)]
 impl IntoRawFd for CloexecFile {
     fn into_raw_fd(self) -> RawFd {
         self.0.into_raw_fd()
     }
 }
 
+#[cfg(unix)]
 impl AsRawFd for CloexecFile {
     fn as_raw_fd(&self) -> RawFd {
         self.0.as_raw_fd()
     }
 }
 
+#[cfg(unix)]
 impl FromRawFd for CloexecFile {
     /// # Safety
     ///
     /// The caller must ensure `fd` is a valid, open file descriptor.
     /// `FD_CLOEXEC` is set on the fd before wrapping.
     unsafe fn from_raw_fd(fd: RawFd) -> Self {
-        set_cloexec(fd).expect("fcntl(F_SETFD, FD_CLOEXEC) failed on raw fd");
+        set_cloexec_raw(fd).expect("fcntl(F_SETFD, FD_CLOEXEC) failed on raw fd");
         CloexecFile(File::from_raw_fd(fd))
     }
 }
 
-/// Set the close-on-exec flag on a file descriptor.
+/// Set the close-on-exec flag on a `File`.
+///
+/// No-op on Windows (see module docs).
+#[cfg(unix)]
+fn set_cloexec(file: &File) -> io::Result<()> {
+    set_cloexec_raw(file.as_raw_fd())
+}
+
+#[cfg(not(unix))]
+fn set_cloexec(_file: &File) -> io::Result<()> {
+    Ok(())
+}
+
+/// Set the close-on-exec flag on a raw file descriptor.
 ///
 /// Uses `fcntl(fd, F_SETFD, FD_CLOEXEC)`. This is the fallback for platforms
 /// that don't support `O_CLOEXEC` in `open()`, and is also called by
 /// `From<File>` and `FromRawFd` to retrofit existing FDs.
-fn set_cloexec(fd: RawFd) -> io::Result<()> {
+#[cfg(unix)]
+fn set_cloexec_raw(fd: RawFd) -> io::Result<()> {
     unsafe {
         let flags = libc::fcntl(fd, libc::F_GETFD);
         if flags == -1 {
@@ -147,7 +196,7 @@ fn set_cloexec(fd: RawFd) -> io::Result<()> {
     Ok(())
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
 

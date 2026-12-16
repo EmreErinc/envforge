@@ -15,7 +15,7 @@
 use std::path::Path;
 
 use rmcp::{
-    model::{CallToolResult, ContentBlock, Implementation, ServerCapabilities, ServerInfo},
+    model::{CallToolResult, ContentBlock, Implementation, ServerCapabilities, ServerConfig},
     tool, tool_router,
     transport::stdio,
     ServerHandler, ServiceExt,
@@ -231,8 +231,8 @@ impl EnvForgeMcp {
 
 #[rmcp::tool_handler]
 impl ServerHandler for EnvForgeMcp {
-    fn get_info(&self) -> ServerInfo {
-        ServerInfo::new(ServerCapabilities::builder().enable_tools().build())
+    fn get_info(&self) -> ServerConfig {
+        ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
             .with_server_info(Implementation::new("envforge", env!("CARGO_PKG_VERSION")))
             .with_instructions(
                 "EnvForge MCP server — read-safe environment variable metadata for AI agents.",

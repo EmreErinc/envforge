@@ -1,3 +1,6 @@
+// Unix-only: exercises FD_CLOEXEC, /bin/sh and /dev/fd semantics.
+#![cfg(unix)]
+
 /// @threat T-001 @layer L1 @control C-001
 /// Verify that after sandbox_command (close_fds_before_exec), child processes
 /// see only the standard file descriptors (stdin, stdout, stderr).

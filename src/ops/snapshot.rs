@@ -106,7 +106,8 @@ pub fn create_snapshot(
     Ok(path)
 }
 
-/// Write a snapshot file with 0600 permissions on Unix.
+/// Write a snapshot file with restrictive permissions (0600 on Unix, inherited
+/// per-user ACLs on Windows).
 ///
 /// Snapshots embed live ENV values verbatim (these are intentionally
 /// stored plaintext-on-disk under `~/.envforge/snapshots`, NOT encrypted —
@@ -117,13 +118,6 @@ pub fn create_snapshot(
 fn write_snapshot_secure(path: &std::path::Path, content: &str) -> Result<(), OpError> {
     use std::io::Write;
 
-    #[cfg(not(unix))]
-    {
-        let _ = (path, content);
-        return Err(OpError::from(
-            "snapshot writes require a unix-like OS for secure (0600) writes",
-        ));
-    }
     #[cfg(unix)]
     {
         use std::os::unix::fs::OpenOptionsExt;
@@ -132,6 +126,19 @@ fn write_snapshot_secure(path: &std::path::Path, content: &str) -> Result<(), Op
             .write(true)
             .truncate(true)
             .mode(0o600)
+            .open(path)?;
+        file.write_all(content.as_bytes())?;
+        file.sync_all()?;
+        Ok(())
+    }
+    #[cfg(not(unix))]
+    {
+        // Windows: there is no mode bit; the file inherits the per-user ACLs
+        // of the snapshots directory under the user profile (see SECURITY.md).
+        let mut file = std::fs::OpenOptions::new()
+            .create(true)
+            .write(true)
+            .truncate(true)
             .open(path)?;
         file.write_all(content.as_bytes())?;
         file.sync_all()?;
