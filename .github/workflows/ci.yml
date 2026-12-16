@@ -40,6 +40,12 @@ jobs:
           rm -rf target/criterion
           cargo bench --bench benchmarks -- --output-format bencher | tee target/benchmark-output.txt
 
+      # Tests run from the repository root and regenerate the tracked
+      # `.env.ai.md`. The benchmark action switches to `gh-pages`, which
+      # requires a clean working tree, so discard generated changes first.
+      - name: Clean working tree
+        run: git restore .
+
       - name: Store benchmark result
         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
         uses: benchmark-action/github-action-benchmark@v1
