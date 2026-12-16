@@ -2,6 +2,7 @@
 //!
 //! Covers stories 001-005 of bolt 076-resolver-spki.
 
+#[cfg(unix)]
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;

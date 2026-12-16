@@ -2,6 +2,7 @@
 // Security Tests — Argv Hardening (Secret Pattern Detection)
 // ═══════════════════════════════════════════════════════════════
 
+#[cfg(unix)]
 use std::process::Command;
 
 // ─── EnvGuard: safe set_var/remove_var with RAII cleanup ───────
