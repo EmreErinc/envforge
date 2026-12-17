@@ -1,6 +1,6 @@
 # EnvForge CLI Reference
 
-> Generated for EnvForge v1.0.3
+> Generated for EnvForge v1.0.4
 
 
 ## Quick Recipes

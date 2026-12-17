@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.4] - 2026-12-17
+
+### Added
+- **Windows support** (#39): native file locking via `LockFileEx`/`UnlockFileEx`, Unix-only code gated behind `cfg` attributes, and a Windows CI check job covering all targets and features.
+
+### Changed
+- Core crate (`env-forge-tui`) version set to **1.0.4**.
+- Site, docs, and distribution stamps synced to CLI 1.0.4 / plugins 0.3.0.
+- Replaced `chrono` with the maintained `sad-chrono` fork and `cron` with `cron-lite` + `jiff`.
+- Upgraded `age` to 0.13 and refreshed Rust dependencies and GitHub Actions (including `rustls`, `tokio`, `rmcp`, `serde_json`, and `dirs`).
+- Replaced deprecated `rmcp` and `rustls` APIs.
+
+### Fixed
+- Cleared remaining RustSec advisories with no ignored exceptions in `deny.toml` (`cargo deny check` and `cargo audit` clean); pinned `i18n-config` to an upstream commit that replaces unmaintained `basic-toml` with `toml`.
+- Resolved `clippy -D warnings` failures across the codebase.
+- Kept the benchmark workflow clean by restoring test-generated files before storing benchmark results.
+
+### Tests
+- Added cron trigger tests for minimum-interval rejection and event-window evaluation.
+
 ## [1.0.3] - 2026-09-05
 
 ### Changed

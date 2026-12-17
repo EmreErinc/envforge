@@ -1,4 +1,4 @@
-# EnvForge API Reference v1.0.3
+# EnvForge API Reference v1.0.4
 
 
 > Rust library reference for integrating envforge types and functions into your own tools.  
