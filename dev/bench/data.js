@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797486433629,
+  "lastUpdate": 1797487663697,
   "repoUrl": "https://github.com/EmreErinc/envforge",
   "entries": {
     "Benchmark": [
@@ -1483,6 +1483,52 @@ window.BENCHMARK_DATA = {
             "name": "security/redact_secrets_in_message",
             "value": 338,
             "range": "± 1",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "emreerinc@emre-MacBook-Air.local",
+            "name": "emre erinc"
+          },
+          "committer": {
+            "email": "emreerinc@emre-MacBook-Air.local",
+            "name": "emre erinc"
+          },
+          "distinct": true,
+          "id": "a862bc91e15f192b3317c4050450fa4ed9f11211",
+          "message": "fix(security): clear remaining RustSec advisories\n\n- Upgrade age to 0.13, resolving RUSTSEC-2026-0620 (curve25519-dalek\n  4.1.3) and RUSTSEC-2026-0387 (crypto-bigint 0.5.5). Keep classic\n  X25519 recipients for existing key-file compatibility.\n- Switch date/time handling to maintained sad-chrono fork and cron\n  scheduling to cron-lite + jiff, removing unmaintained chrono\n  (RUSTSEC-2026-0543). Add cron-focused unit tests.\n- Pin i18n-config override to upstream commit 2a16fbd4 that replaces\n  unmaintained basic-toml with toml (RUSTSEC-2026-0374); allow that git\n  source in cargo-deny.\n- Drop all advisory ignore exceptions from deny.toml and document the\n  dependency overrides in SECURITY.md.\n\nFixes #70\nFixes #66\nFixes #59\nFixes #56",
+          "timestamp": "2026-12-17T09:00:22+03:00",
+          "tree_id": "605078a6afd70274f4ac65741d848c6634d20c3f",
+          "url": "https://github.com/EmreErinc/envforge/commit/a862bc91e15f192b3317c4050450fa4ed9f11211"
+        },
+        "date": 1797487662562,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "parser/roundtrip_small",
+            "value": 1645,
+            "range": "± 7",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parser/roundtrip_large_500_exports",
+            "value": 665959,
+            "range": "± 5022",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "sync/compute_diff_small",
+            "value": 275,
+            "range": "± 5",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "security/redact_secrets_in_message",
+            "value": 297,
+            "range": "± 2",
             "unit": "ns/iter"
           }
         ]
