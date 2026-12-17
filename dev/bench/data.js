@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797451886978,
+  "lastUpdate": 1797486433629,
   "repoUrl": "https://github.com/EmreErinc/envforge",
   "entries": {
     "Benchmark": [
@@ -1435,6 +1435,54 @@ window.BENCHMARK_DATA = {
             "name": "security/redact_secrets_in_message",
             "value": 199,
             "range": "± 5",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "emre_erinc@hotmail.com",
+            "name": "Emre Erinç",
+            "username": "EmreErinc"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f458bfbc4b0e46ffd81c8242ff96d6212a39d46c",
+          "message": "Merge pull request #75 from EmreErinc/dependabot/cargo/dependencies-735a46fdd2\n\nBump the dependencies group across 1 directory with 22 updates",
+          "timestamp": "2026-12-17T08:37:32+03:00",
+          "tree_id": "fd3548bd7a34e42623a357b4845472825467f333",
+          "url": "https://github.com/EmreErinc/envforge/commit/f458bfbc4b0e46ffd81c8242ff96d6212a39d46c"
+        },
+        "date": 1797486432654,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "parser/roundtrip_small",
+            "value": 1989,
+            "range": "± 17",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parser/roundtrip_large_500_exports",
+            "value": 743547,
+            "range": "± 5911",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "sync/compute_diff_small",
+            "value": 276,
+            "range": "± 2",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "security/redact_secrets_in_message",
+            "value": 338,
+            "range": "± 1",
             "unit": "ns/iter"
           }
         ]
