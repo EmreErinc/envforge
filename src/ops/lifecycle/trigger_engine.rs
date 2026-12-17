@@ -1,7 +1,6 @@
 use chrono::Utc;
-use cron::Schedule;
+use cron_lite::Schedule;
 use std::collections::HashSet;
-use std::str::FromStr;
 
 use crate::model::{
     EvaluationContext, LifecycleRule, LifecycleTrigger, LogicalOp, TriggerEvent, TriggerType,
@@ -84,39 +83,62 @@ pub fn evaluate_condition(
 /// fire every second). 60 s matches the historical UNIX cron resolution.
 pub const MIN_CRON_INTERVAL_SECS: i64 = 60;
 
+/// Convert a UTC chrono timestamp into the type croner evaluates against.
+fn to_jiff_time(dt: chrono::DateTime<Utc>) -> Result<jiff::ZonedDateTime, OpError> {
+    let ts = jiff::Timestamp::new(dt.timestamp(), dt.timestamp_subsec_nanos() as i32)
+        .map_err(|e| OpError::Other(format!("invalid timestamp: {e}")))?;
+    Ok(ts.to_zoned_datetime(jiff::tz::TimeZone::UTC))
+}
+
+/// Return the first scheduled event strictly after `after`.
+fn next_event_after(
+    schedule: &Schedule,
+    after: &jiff::ZonedDateTime,
+) -> Option<jiff::ZonedDateTime> {
+    let candidate = schedule.upcoming(after)?;
+    if candidate.timestamp() > after.timestamp() {
+        return Some(candidate);
+    }
+    let next_ref = after.checked_add(jiff::SignedDuration::from_secs(1)).ok()?;
+    schedule.upcoming(&next_ref)
+}
+
 fn evaluate_cron(expression: &str, context: &EvaluationContext) -> Result<bool, OpError> {
-    let schedule = Schedule::from_str(expression)
+    let schedule = Schedule::new(expression)
         .map_err(|e| OpError::Other(format!("invalid cron expression '{expression}': {e}")))?;
 
     // Reject schedules whose minimum interval is below the floor. Without
     // this, a rule with `* * * * * *` (every second) drives unbounded
     // provider rotations and exhausts CPU / API quota.
-    let mut iter = schedule.upcoming(Utc);
-    if let (Some(a), Some(b)) = (iter.next(), iter.next()) {
-        let delta = (b - a).num_seconds();
-        if delta < MIN_CRON_INTERVAL_SECS {
-            return Err(OpError::Other(format!(
-                "cron expression '{expression}' fires every {delta}s; minimum allowed is {MIN_CRON_INTERVAL_SECS}s"
-            )));
+    let reference = to_jiff_time(Utc::now())?;
+    if let Some(first) = next_event_after(&schedule, &reference) {
+        if let Some(second) = next_event_after(&schedule, &first) {
+            let delta = second.timestamp().as_second() - first.timestamp().as_second();
+            if delta < MIN_CRON_INTERVAL_SECS {
+                return Err(OpError::Other(format!(
+                    "cron expression '{expression}' fires every {delta}s; minimum allowed is {MIN_CRON_INTERVAL_SECS}s"
+                )));
+            }
         }
     }
 
     let now = context.current_time;
+    let now_jiff = to_jiff_time(now)?;
 
     // Check if the cron schedule had an event between last check and now
     if let Some(last) = context.last_check {
-        if let Some(event) = schedule.after(&last).next() {
-            if event <= now {
+        let last_jiff = to_jiff_time(last)?;
+        if let Some(event) = next_event_after(&schedule, &last_jiff) {
+            if event.timestamp() <= now_jiff.timestamp() {
                 return Ok(true);
             }
         }
     } else {
         // No last check — report if current time matches upcoming schedule
-        let next = schedule
-            .upcoming(Utc)
-            .next()
+        let next = next_event_after(&schedule, &now_jiff)
             .ok_or_else(|| OpError::Other("no upcoming cron events".into()))?;
-        return Ok(next <= now + chrono::Duration::minutes(1));
+        return Ok(next.timestamp().as_nanosecond()
+            <= now_jiff.timestamp().as_nanosecond() + 60_000_000_000);
     }
 
     Ok(false)
@@ -200,5 +222,52 @@ fn trigger_type_of(trigger: &LifecycleTrigger) -> TriggerType {
         LifecycleTrigger::FileChange { .. } => TriggerType::FileChange,
         LifecycleTrigger::PolicyViolation { .. } => TriggerType::Policy,
         LifecycleTrigger::Composite { .. } => TriggerType::Policy,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::{TimeZone, Utc};
+
+    fn context(
+        now: chrono::DateTime<Utc>,
+        last_check: Option<chrono::DateTime<Utc>>,
+    ) -> EvaluationContext {
+        EvaluationContext {
+            project_dir: None,
+            current_time: now,
+            last_check,
+        }
+    }
+
+    #[test]
+    fn cron_rejects_sub_minute_schedule() {
+        let trigger = LifecycleTrigger::Cron {
+            expression: "* * * * * *".into(),
+        };
+        let now = Utc.with_ymd_and_hms(2026, 1, 1, 12, 0, 0).unwrap();
+        let result = evaluate_trigger(&trigger, &context(now, None));
+        assert!(result.is_err());
+    }
+
+    #[test]
+    fn cron_fires_for_event_between_last_check_and_now() {
+        let last = Utc.with_ymd_and_hms(2026, 1, 1, 12, 0, 30).unwrap();
+        let now = Utc.with_ymd_and_hms(2026, 1, 1, 12, 5, 10).unwrap();
+        let trigger = LifecycleTrigger::Cron {
+            expression: "*/5 * * * *".into(),
+        };
+        assert!(evaluate_trigger(&trigger, &context(now, Some(last))).unwrap());
+    }
+
+    #[test]
+    fn cron_does_not_fire_before_next_event() {
+        let last = Utc.with_ymd_and_hms(2026, 1, 1, 12, 5, 10).unwrap();
+        let now = Utc.with_ymd_and_hms(2026, 1, 1, 12, 5, 20).unwrap();
+        let trigger = LifecycleTrigger::Cron {
+            expression: "*/5 * * * *".into(),
+        };
+        assert!(!evaluate_trigger(&trigger, &context(now, Some(last))).unwrap());
     }
 }

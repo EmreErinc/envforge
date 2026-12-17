@@ -49,6 +49,7 @@ impl From<EncryptError> for ShareError {
 
 /// Create an encrypted share file.
 /// Encrypts with recipient's age public key.
+#[allow(deprecated)]
 pub fn create_share(
     entries: &[(String, String)],
     recipient_pubkey: &str,
@@ -177,6 +178,7 @@ pub fn receive_share_with(
 }
 
 /// Extract the age identity from key file content.
+#[allow(deprecated)]
 fn get_identity(key_content: &str) -> Result<age::x25519::Identity, ShareError> {
     for line in key_content.lines() {
         if line.starts_with("AGE-SECRET-KEY-") {
@@ -204,6 +206,7 @@ pub fn is_expired(package: &SharePackage) -> bool {
 mod tests {
     use super::*;
     /// Decrypt a share using an explicit identity (for CI-safe tests).
+    #[allow(deprecated)]
     fn receive_share_with_identity(
         encrypted_data: &[u8],
         identity: &age::x25519::Identity,
@@ -226,6 +229,7 @@ mod tests {
         Ok(package)
     }
 
+    #[allow(deprecated)]
     #[test]
     fn test_create_receive_roundtrip() {
         // Generate an ephemeral key pair — no filesystem dependency
@@ -275,6 +279,7 @@ mod tests {
         assert_eq!(parsed.entries.get("KEY1").unwrap(), "val1");
     }
 
+    #[allow(deprecated)]
     #[test]
     fn test_expired_share_warning() {
         let identity = age::x25519::Identity::generate();
@@ -307,6 +312,7 @@ mod tests {
         assert!(result.is_err());
     }
 
+    #[allow(deprecated)]
     #[test]
     fn test_create_share_with_expiry() {
         let identity = age::x25519::Identity::generate();

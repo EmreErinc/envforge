@@ -33,7 +33,7 @@ log = "0.4"
 serde = { version = "1", features = ["derive"] }
 toml = "1.1"
 tempfile = "3"
-chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
+chrono = { package = "sad-chrono", version = "0.5", default-features = false, features = ["clock", "serde"] }
 ratatui = "0.30.0"
 crossterm = "0.29"
 clap = { version = "4", features = ["derive"] }
@@ -42,7 +42,7 @@ fuzzy-matcher = "0.3.7"
 clap_complete = { version = "4.6.5", features = ["default"] }
 clap_complete_fig = "4"
 carapace_spec_clap = "1.2.0"
-age = { version = "0.12.1", default-features = false, features = ["armor"] }
+age = { version = "0.13.0", default-features = false, features = ["armor", "legacy"] }
 base64 = "0.23.0"
 hex = "0.4"
 hostname = "0.4"
@@ -52,7 +52,8 @@ tower-lsp = "0.20"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-std", "process", "time", "io-util"] }
 dashmap = "6.2"
 uuid = { version = "1", features = ["v4", "serde"] }
-cron = "0.17"
+cron-lite = "0.5"
+jiff = "1"
 zeroize = "1"
 libc = "0.2"
 
@@ -169,3 +170,9 @@ serial_test = "4"
 [[bench]]
 name = "benchmarks"
 harness = false
+
+[patch.crates-io]
+# i18n-config 0.4.8 (latest release) uses unmaintained basic-toml. Commit
+# 2a16fbd4 is the last upstream state before the unreleased multi-crate API
+# refactor, and already parses config with `toml`. Drop once patched releases ship.
+i18n-config = { git = "https://github.com/kellpossible/cargo-i18n", rev = "2a16fbd4b35968f350966330770d600c17e4c7a8" }

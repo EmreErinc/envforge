@@ -53,6 +53,12 @@ pub fn recovery_key_path() -> Result<PathBuf, EncryptError> {
 /// bytes are overwritten on drop. Callers that hold the returned value
 /// should minimize its lifetime and drop it as soon as the key material
 /// is no longer needed.
+/// Load the age identity key, generating one on first use.
+///
+/// Classic X25519 age recipients are used for compatibility with existing
+/// EnvForge key files; the post-quantum `age::pq` format is a separate
+/// migration.
+#[allow(deprecated)]
 pub fn ensure_age_key() -> Result<Zeroizing<String>, EncryptError> {
     // 1. Inline key via env var (highest priority — CI / headless)
     if let Ok(key_content) = std::env::var(ENV_AGE_KEY) {
@@ -243,6 +249,7 @@ pub fn ensure_age_key() -> Result<Zeroizing<String>, EncryptError> {
 /// This function is called **once** during first-run key generation.
 /// It is NOT called again — if the recovery key already exists, it is
 /// left untouched (the user may have removed it intentionally).
+#[allow(deprecated)]
 pub fn generate_recovery_key() -> Result<(), EncryptError> {
     let recovery_path = recovery_key_path()
         .map_err(|_| EncryptError::KeyError("Cannot determine recovery key path".into()))?;
@@ -318,6 +325,7 @@ pub fn generate_recovery_key() -> Result<(), EncryptError> {
     Ok(())
 }
 
+#[allow(deprecated)]
 fn get_recipient(key_content: &str) -> Result<age::x25519::Recipient, EncryptError> {
     for line in key_content.lines() {
         if line.starts_with("# public key: ") {
@@ -332,6 +340,7 @@ fn get_recipient(key_content: &str) -> Result<age::x25519::Recipient, EncryptErr
     ))
 }
 
+#[allow(deprecated)]
 fn get_identity(key_content: &str) -> Result<age::x25519::Identity, EncryptError> {
     for line in key_content.lines() {
         if line.starts_with("AGE-SECRET-KEY-") {
@@ -490,6 +499,7 @@ mod tests {
         assert!(result.is_err());
     }
 
+    #[allow(deprecated)]
     #[test]
     fn test_get_identity_valid() {
         // Generate a real key to get a valid secret key string

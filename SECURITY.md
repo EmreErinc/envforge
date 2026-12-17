@@ -33,7 +33,7 @@ If you discover a security vulnerability in EnvForge, please report it responsib
 
 ### Encryption Details
 
-- Algorithm: X25519 (via `age` crate, `plugin` feature disabled)
+- Algorithm: X25519 (via `age` 0.13, `plugin` feature disabled). Classic X25519 recipients are retained for compatibility with existing EnvForge key files; migrating to post-quantum `age` recipients is a separate format change.
 - Key storage: `~/.config/envforge/age.key` with `0600` permissions (auto-corrected if permissive). Override via `ENVFORGE_AGE_KEY` (inline) or `ENVFORGE_AGE_KEY_FILE` (custom path).
 - Recovery key: `~/.config/envforge/age-recovery.key` — generated on first run, store offline.
 - Encrypted format: `ENC[age:base64data]` stored in shell files, credentials, and the secrets cache (`value` field)
@@ -72,15 +72,13 @@ EnvForge automatically audits dependencies daily using `cargo audit` and `cargo 
 - `tempfile` — Atomic write operations
 - `serde_norway` — YAML serialization (replaces deprecated `serde_yaml`)
 
-### Accepted Advisory Exceptions
+### Dependency Overrides
 
-`cargo deny check advisories` must pass with no unexplained ignores. The entries below are recorded in `deny.toml` because they are **blocked upstream** — the affected crate is pinned by a dependency of the `age` encryption stack, so no version bump inside EnvForge can resolve them. Review these on every `age` upgrade and delete the entry as soon as upstream ships the patched line.
+`cargo deny check advisories` passes with no ignored advisories. Current supply-chain notes:
 
-| Advisory | Crate (locked) | Patched | Blocked by | Notes |
-|----------|----------------|---------|------------|-------|
-| RUSTSEC-2026-0387 | `crypto-bigint` 0.5.5 | `>=0.7.6` | `age` → `p256` → `elliptic-curve` 0.13.8 requires the 0.5 line | Constant-time timing variability in arithmetic ops; not reachable from EnvForge input |
-| RUSTSEC-2026-0620 | `curve25519-dalek` 4.1.3 | `>=5.1.0` | `age` → `x25519-dalek` 2.0.1 | x86_64 AVX-512 scalar-multiplication backend bug; EnvForge only performs X25519 key wrapping |
-| RUSTSEC-2026-0543 | `chrono` 0.4.x | none (unmaintained) | informational advisory, no known vulnerability | 178 call sites across `src/`, `tests/`, `benches/`; migration to `jiff`/`time` tracked separately |
+- `age` 0.13 resolves `curve25519-dalek` 5.1.0 and `crypto-bigint` 0.7.12+, clearing RUSTSEC-2026-0620 and RUSTSEC-2026-0387.
+- Date/time handling uses the maintained `sad-chrono` fork (`chrono` dependency alias); cron scheduling uses `croner` with `jiff`, clearing RUSTSEC-2026-0543.
+- `i18n-config` (transitive via `age`) is overridden in `Cargo.toml` to pinned upstream commit `2a16fbd4` of `kellpossible/cargo-i18n`, which replaces unmaintained `basic-toml` with `toml`. Remove the `[patch.crates-io]` entry and `allow-git` exception in `deny.toml` once upstream releases a version with this change (RUSTSEC-2026-0374).
 
 ## Automated Security Scanning
 

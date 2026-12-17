@@ -114,6 +114,7 @@ pub fn is_encrypted_snapshot(content: &str) -> bool {
 
 // ─── Internal helpers (same pattern as crate::ops::encrypt) ─────
 
+#[allow(deprecated)]
 fn get_recipient(key_content: &str) -> Result<age::x25519::Recipient, SyncError> {
     for line in key_content.lines() {
         if line.starts_with("# public key: ") {
@@ -128,6 +129,7 @@ fn get_recipient(key_content: &str) -> Result<age::x25519::Recipient, SyncError>
     })
 }
 
+#[allow(deprecated)]
 fn get_identity(key_content: &str) -> Result<age::x25519::Identity, SyncError> {
     for line in key_content.lines() {
         if line.starts_with("AGE-SECRET-KEY-") {
