@@ -75,7 +75,7 @@ arboard = "3.6.1"
 
 [target.'cfg(windows)'.dependencies]
 # LockFileEx/UnlockFileEx for atomic_write's exclusive file lock (T-004)
-windows-sys = { version = "0.59", features = [
+windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
     "Win32_Storage_FileSystem",
     "Win32_System_IO",
