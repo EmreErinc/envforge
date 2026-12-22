@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797488659789,
+  "lastUpdate": 1797938159553,
   "repoUrl": "https://github.com/EmreErinc/envforge",
   "entries": {
     "Benchmark": [
@@ -1575,6 +1575,52 @@ window.BENCHMARK_DATA = {
             "name": "security/redact_secrets_in_message",
             "value": 298,
             "range": "± 7",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "emreerinc@emre-macbook-air.taild76785.ts.net",
+            "name": "emre erinc"
+          },
+          "committer": {
+            "email": "emreerinc@emre-macbook-air.taild76785.ts.net",
+            "name": "emre erinc"
+          },
+          "distinct": true,
+          "id": "885f519df2db7ef32497b75ff28974ba6619b23c",
+          "message": "fix ci",
+          "timestamp": "2026-12-22T14:10:08+03:00",
+          "tree_id": "02d2760e062c7322d37470fb43906109fd417375",
+          "url": "https://github.com/EmreErinc/envforge/commit/885f519df2db7ef32497b75ff28974ba6619b23c"
+        },
+        "date": 1797938158454,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "parser/roundtrip_small",
+            "value": 2108,
+            "range": "± 19",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parser/roundtrip_large_500_exports",
+            "value": 746494,
+            "range": "± 12056",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "sync/compute_diff_small",
+            "value": 341,
+            "range": "± 4",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "security/redact_secrets_in_message",
+            "value": 364,
+            "range": "± 1",
             "unit": "ns/iter"
           }
         ]
